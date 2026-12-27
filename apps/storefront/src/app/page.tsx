@@ -15,9 +15,6 @@ import {
   Headset,
   Star,
   CheckCircle,
-  ShieldCheck,
-  Truck,
-  RefreshCcw,
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
@@ -99,29 +96,6 @@ export default async function Home() {
       image: '/banner2.jpg',
       href: '/products?category=computer-glasses',
       tag: 'Screen Safe',
-    },
-  ];
-
-  const whyChooseUs = [
-    {
-      title: 'Free Eye Test',
-      desc: '12-step digital eye exam at home or in-store',
-      icon: Eye,
-    },
-    {
-      title: '1-Year Warranty',
-      desc: 'Full frame & coating peace of mind',
-      icon: ShieldCheck,
-    },
-    {
-      title: '14-Day Returns',
-      desc: 'Hassle-free exchanges on frames',
-      icon: RefreshCcw,
-    },
-    {
-      title: 'Fast Delivery',
-      desc: 'Free shipping on orders above ₹2,000',
-      icon: Truck,
     },
   ];
 
@@ -438,31 +412,8 @@ export default async function Home() {
         <div className="gold-divider my-2" />
       </div>
 
-      {/* 10. Why Choose Dey Opticals */}
+      {/* 10. At Your Service & Customer Testimonials */}
       <section className="py-8 sm:py-12 container mx-auto px-3 sm:px-4 md:px-6">
-        <div className="text-center mb-5">
-          <div className="red-accent-bar mx-auto mb-2" />
-          <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary">
-            Why Choose Dey Opticals
-          </h2>
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
-          {whyChooseUs.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Card key={item.title} className="p-4 sm:p-5 flex flex-col gap-2.5 border border-gold/25 group">
-                <div className="w-10 h-10 rounded-2xl bg-soft text-primary group-hover:bg-signature/10 group-hover:text-signature flex items-center justify-center transition-colors">
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h3 className="font-heading font-bold text-sm sm:text-base text-primary">
-                  {item.title}
-                </h3>
-                <p className="text-xs text-muted leading-relaxed">{item.desc}</p>
-              </Card>
-            );
-          })}
-        </div>
-
         {/* At Your Service */}
         <div className="liquid-glass-dark rounded-3xl p-5 sm:p-8 text-white mb-8">
           <h3 className="text-lg sm:text-xl font-bold font-heading mb-4 text-center">

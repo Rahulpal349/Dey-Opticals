@@ -30,18 +30,23 @@ export async function GET() {
         .order('created_at', { ascending: false }),
     ]);
 
-    const resolvedProfile: ProfileRow = profile ?? {
-      id: user.id,
-      name:
-        (user.user_metadata?.name as string | undefined) ||
-        user.email?.split('@')[0] ||
-        'Customer',
-      email: user.email || '',
-      phone: (user.user_metadata?.phone as string | undefined) ?? null,
-      role: user.app_metadata?.role === 'admin' ? 'admin' : 'customer',
-      created_at: user.created_at,
-      updated_at: user.updated_at || user.created_at,
-    };
+    const resolvedProfile: ProfileRow = profile
+      ? {
+          ...profile,
+          role: user.app_metadata?.role === 'admin' ? 'admin' : profile.role,
+        }
+      : {
+          id: user.id,
+          name:
+            (user.user_metadata?.name as string | undefined) ||
+            user.email?.split('@')[0] ||
+            'Customer',
+          email: user.email || '',
+          phone: (user.user_metadata?.phone as string | undefined) ?? null,
+          role: user.app_metadata?.role === 'admin' ? 'admin' : 'customer',
+          created_at: user.created_at,
+          updated_at: user.updated_at || user.created_at,
+        };
 
     const serializedUser = mapUser(
       resolvedProfile,

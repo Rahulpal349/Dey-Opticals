@@ -36,10 +36,18 @@ returns trigger
 language plpgsql
 set search_path = ''
 as $$
+declare
+  jwt_role text;
 begin
   if new.role is distinct from old.role then
-    if coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role'
-       and current_user not in ('postgres', 'supabase_admin') then
+    jwt_role := coalesce(
+      nullif(current_setting('request.jwt.claim.role', true), ''),
+      nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role',
+      ''
+    );
+
+    if jwt_role <> 'service_role'
+       and current_user not in ('postgres', 'supabase_admin', 'service_role') then
       raise exception 'Only administrators can change user roles';
     end if;
   end if;

@@ -10,17 +10,28 @@ export async function GET() {
 
   try {
     const supabase = createSupabaseAdminClient();
-    const [{ data: profiles, error: profilesErr }, { data: orders, error: ordersErr }] =
-      await Promise.all([
-        supabase
-          .from('profiles')
-          .select('id, name, email, phone, role, created_at')
-          .order('created_at', { ascending: false }),
-        supabase.from('orders').select('user_id, total, order_status'),
-      ]);
+    const [
+      { data: profiles, error: profilesErr },
+      { data: orders, error: ordersErr },
+      { data: authList },
+    ] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select('id, name, email, phone, role, created_at')
+        .order('created_at', { ascending: false }),
+      supabase.from('orders').select('user_id, total, order_status'),
+      supabase.auth.admin.listUsers({ perPage: 1000 }),
+    ]);
 
     if (profilesErr) throw profilesErr;
     if (ordersErr) throw ordersErr;
+
+    const authRoles = new Map<string, string>();
+    for (const u of authList?.users ?? []) {
+      if (u.app_metadata?.role === 'admin') {
+        authRoles.set(u.id, 'admin');
+      }
+    }
 
     const orderStats = new Map<string, { count: number; totalSpent: number }>();
     for (const o of orders ?? []) {
@@ -40,7 +51,7 @@ export async function GET() {
         name: p.name,
         email: p.email,
         phone: p.phone,
-        role: p.role,
+        role: authRoles.get(p.id) ?? p.role,
         createdAt: p.created_at,
         ordersCount: stats.count,
         totalSpent: stats.totalSpent,

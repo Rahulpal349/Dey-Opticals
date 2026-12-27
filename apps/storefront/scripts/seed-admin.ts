@@ -24,7 +24,7 @@ async function seedAdmin() {
     const adminPassword = process.env.ADMIN_PASSWORD || 'adminpassword123';
 
     const { data: usersData, error: listError } =
-      await supabase.auth.admin.listUsers();
+      await supabase.auth.admin.listUsers({ perPage: 1000 });
     if (listError) throw listError;
 
     const existingUser = usersData.users.find(
@@ -32,14 +32,28 @@ async function seedAdmin() {
     );
 
     if (existingUser) {
-      await supabase.auth.admin.updateUserById(existingUser.id, {
-        app_metadata: { ...existingUser.app_metadata, role: 'admin' },
+      const { error: updateError } = await supabase.auth.admin.updateUserById(
+        existingUser.id,
+        {
+          password: adminPassword,
+          email_confirm: true,
+          app_metadata: { ...existingUser.app_metadata, role: 'admin' },
+          user_metadata: { ...existingUser.user_metadata, name: 'Admin User' },
+        }
+      );
+      if (updateError) throw updateError;
+
+      const { error: profileError } = await supabase.from('profiles').upsert({
+        id: existingUser.id,
+        name: 'Admin User',
+        email: adminEmail,
+        role: 'admin',
       });
-      await supabase
-        .from('profiles')
-        .update({ role: 'admin' })
-        .eq('id', existingUser.id);
-      console.log(`Admin user already exists and role verified: ${adminEmail}`);
+      if (profileError) {
+        console.warn('Profiles table sync skipped or failed:', profileError.message);
+      }
+
+      console.log(`Admin user updated and role verified: ${adminEmail}`);
       process.exit(0);
     }
 
@@ -54,15 +68,16 @@ async function seedAdmin() {
     if (error) throw error;
 
     if (data.user) {
-      await supabase
-        .from('profiles')
-        .upsert({
-          id: data.user.id,
-          name: 'Admin User',
-          email: adminEmail,
-          phone: '9999999999',
-          role: 'admin',
-        });
+      const { error: profileError } = await supabase.from('profiles').upsert({
+        id: data.user.id,
+        name: 'Admin User',
+        email: adminEmail,
+        phone: '9999999999',
+        role: 'admin',
+      });
+      if (profileError) {
+        console.warn('Profiles table sync skipped or failed:', profileError.message);
+      }
     }
 
     console.log('Admin user created successfully in Supabase Auth!');
