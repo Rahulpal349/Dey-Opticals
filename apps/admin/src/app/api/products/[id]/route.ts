@@ -3,10 +3,11 @@ import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { requireAdmin } from '@/lib/auth';
 import { adminProductUpdateSchema } from '@/lib/validations';
 import {
-  encodeFeaturesWithColorsFallback,
+  encodeFeaturesWithMetaFallback,
   isMissingColorsColumnError,
   mapProduct,
-  splitFeaturesAndColors,
+  normalizeTryOnConfig,
+  splitFeaturesAndMeta,
 } from '@/shared/lib/mappers';
 import type { ProductRow } from '@/shared/types/database';
 
@@ -53,6 +54,16 @@ export async function PUT(
     if (data.stockCount !== undefined) updates.stock_count = data.stockCount;
     if (data.images !== undefined) updates.images = data.images;
     if (data.colors !== undefined) updates.colors = data.colors;
+    if (data.tryOn !== undefined) {
+      const normalizedTryOn = normalizeTryOnConfig(data.tryOn);
+      updates.tryon_enabled = normalizedTryOn.enabled;
+      updates.tryon_overlay_url = normalizedTryOn.overlayUrl;
+      updates.tryon_aspect_ratio = normalizedTryOn.aspectRatio;
+      updates.tryon_scale_factor = normalizedTryOn.scaleFactor;
+      updates.tryon_offset_x = normalizedTryOn.offsetX;
+      updates.tryon_offset_y = normalizedTryOn.offsetY;
+      updates.tryon_color_variants = normalizedTryOn.colorVariants;
+    }
     if (data.description !== undefined) updates.description = data.description;
     if (data.features !== undefined) updates.features = data.features;
     if (data.isNewArrival !== undefined) updates.is_new_arrival = data.isNewArrival;
@@ -75,25 +86,45 @@ export async function PUT(
     if (error && isMissingColorsColumnError(error)) {
       const fallbackUpdates: Record<string, unknown> = { ...updates };
       delete fallbackUpdates.colors;
+      delete fallbackUpdates.tryon_enabled;
+      delete fallbackUpdates.tryon_overlay_url;
+      delete fallbackUpdates.tryon_aspect_ratio;
+      delete fallbackUpdates.tryon_scale_factor;
+      delete fallbackUpdates.tryon_offset_x;
+      delete fallbackUpdates.tryon_offset_y;
+      delete fallbackUpdates.tryon_color_variants;
 
-      if (data.colors !== undefined || data.features !== undefined) {
+      if (
+        data.colors !== undefined ||
+        data.features !== undefined ||
+        data.tryOn !== undefined
+      ) {
         let baseFeatures = data.features;
         let baseColors = data.colors;
+        let baseTryOn = data.tryOn
+          ? normalizeTryOnConfig(data.tryOn)
+          : undefined;
 
-        if (baseFeatures === undefined || baseColors === undefined) {
+        if (
+          baseFeatures === undefined ||
+          baseColors === undefined ||
+          baseTryOn === undefined
+        ) {
           const { data: existing } = await supabase
             .from('products')
             .select('features')
             .eq('id', productId)
             .maybeSingle();
-          const parsedExisting = splitFeaturesAndColors(existing?.features, []);
+          const parsedExisting = splitFeaturesAndMeta(existing?.features);
           if (baseFeatures === undefined) baseFeatures = parsedExisting.features;
           if (baseColors === undefined) baseColors = parsedExisting.colors;
+          if (baseTryOn === undefined) baseTryOn = parsedExisting.tryOn;
         }
 
-        fallbackUpdates.features = encodeFeaturesWithColorsFallback(
+        fallbackUpdates.features = encodeFeaturesWithMetaFallback(
           baseFeatures,
-          baseColors
+          baseColors,
+          baseTryOn
         );
       }
 

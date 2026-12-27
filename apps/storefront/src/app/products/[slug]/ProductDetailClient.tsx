@@ -2,17 +2,33 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { PriceTag } from '@/components/ui/PriceTag';
 import { Badge } from '@/components/ui/Badge';
-import { Heart, ShieldCheck, Truck, RefreshCcw, Zap, ShoppingBag } from 'lucide-react';
+import {
+  Heart,
+  ShieldCheck,
+  Truck,
+  RefreshCcw,
+  Zap,
+  ShoppingBag,
+  Camera,
+} from 'lucide-react';
 import { ProductCard } from '@/components/ui/ProductCard';
 import { BrandWordmark } from '@/components/ui/BrandWordmark';
 import { useStore } from '@/store/useStore';
+import { isProductTryOnEligible } from '@/lib/tryon/types';
 import toast from 'react-hot-toast';
 import type { ProductDTO } from '@/shared/types/database';
+
+const VirtualTryOn = dynamic(
+  () =>
+    import('@/components/tryon/VirtualTryOn').then((m) => m.VirtualTryOn),
+  { ssr: false }
+);
 
 function resolveColorSwatch(colorName: string): string {
   const lower = colorName.toLowerCase();
@@ -40,6 +56,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
   const [selectedColor, setSelectedColor] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [mounted, setMounted] = useState(false);
+  const [tryOnOpen, setTryOnOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -255,6 +272,24 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                   />
                 </button>
               ))}
+            </div>
+          )}
+
+          {/* Virtual Try-On Trigger or Explicit Unavailable Notice */}
+          {isProductTryOnEligible(product) ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="lg"
+              onClick={() => setTryOnOpen(true)}
+              className="w-full h-12 rounded-2xl border-gold/55 bg-gradient-to-r from-ivory via-white to-gold/15 hover:from-primary hover:to-primary hover:text-white text-primary font-bold tracking-wide gap-2.5 shadow-sm transition-all"
+            >
+              <Camera className="w-5 h-5 text-signature shrink-0" />
+              <span>TRY ON VIRTUALLY</span>
+            </Button>
+          ) : (
+            <div className="w-full px-4 py-2.5 rounded-2xl bg-ivory/80 border border-gold/25 text-center text-xs font-medium text-muted">
+              Virtual try-on unavailable for this product
             </div>
           )}
         </div>
@@ -547,6 +582,15 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
           </Button>
         </div>
       </div>
+
+      {tryOnOpen && (
+        <VirtualTryOn
+          isOpen={tryOnOpen}
+          onClose={() => setTryOnOpen(false)}
+          initialProduct={product}
+          preloadedProducts={related}
+        />
+      )}
     </div>
   );
 }

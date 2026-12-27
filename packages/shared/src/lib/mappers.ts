@@ -11,22 +11,72 @@ import type {
   OrderRow,
   ProductDTO,
   ProductRow,
+  ProductTryOnConfig,
   ProfileRow,
+  TryOnColorVariant,
   UserDTO,
 } from '../types/database';
 
 export const COLOR_FEATURE_PREFIX = '__color__:';
+export const TRYON_FEATURE_PREFIX = '__tryon__:';
 
-export function splitFeaturesAndColors(
+export const DEFAULT_TRYON_CONFIG: ProductTryOnConfig = {
+  enabled: false,
+  overlayUrl: null,
+  aspectRatio: 2.4,
+  scaleFactor: 2.15,
+  offsetX: 0,
+  offsetY: 0,
+  colorVariants: [],
+};
+
+export function normalizeTryOnConfig(
+  raw?: Partial<ProductTryOnConfig> | null
+): ProductTryOnConfig {
+  const aspectRatio = Number(raw?.aspectRatio);
+  const scaleFactor = Number(raw?.scaleFactor);
+  const offsetX = Number(raw?.offsetX);
+  const offsetY = Number(raw?.offsetY);
+  const colorVariants: TryOnColorVariant[] = Array.isArray(raw?.colorVariants)
+    ? raw.colorVariants.filter(
+        (v): v is TryOnColorVariant =>
+          Boolean(v && typeof v.color === 'string' && typeof v.overlayUrl === 'string' && v.color.trim() && v.overlayUrl.trim())
+      )
+    : [];
+
+  return {
+    enabled: Boolean(raw?.enabled && raw?.overlayUrl),
+    overlayUrl:
+      typeof raw?.overlayUrl === 'string' && raw.overlayUrl.trim()
+        ? raw.overlayUrl.trim()
+        : null,
+    aspectRatio:
+      Number.isFinite(aspectRatio) && aspectRatio >= 0.5 && aspectRatio <= 6
+        ? aspectRatio
+        : DEFAULT_TRYON_CONFIG.aspectRatio,
+    scaleFactor:
+      Number.isFinite(scaleFactor) && scaleFactor >= 0.8 && scaleFactor <= 4.5
+        ? scaleFactor
+        : DEFAULT_TRYON_CONFIG.scaleFactor,
+    offsetX:
+      Number.isFinite(offsetX) && offsetX >= -1 && offsetX <= 1 ? offsetX : 0,
+    offsetY:
+      Number.isFinite(offsetY) && offsetY >= -1 && offsetY <= 1 ? offsetY : 0,
+    colorVariants,
+  };
+}
+
+export function splitFeaturesAndMeta(
   rawFeatures: unknown,
-  rawColors?: unknown
-): { features: string[]; colors: string[] } {
+  row?: Partial<ProductRow>
+): { features: string[]; colors: string[]; tryOn: ProductTryOnConfig } {
   const features: string[] = [];
   const colors: string[] = [];
   const seenColors = new Set<string>();
+  let fallbackTryOn: Partial<ProductTryOnConfig> | null = null;
 
-  if (Array.isArray(rawColors)) {
-    for (const c of rawColors) {
+  if (Array.isArray(row?.colors)) {
+    for (const c of row.colors) {
       if (typeof c !== 'string') continue;
       const trimmed = c.trim();
       if (trimmed && !seenColors.has(trimmed.toLowerCase())) {
@@ -45,6 +95,14 @@ export function splitFeaturesAndColors(
           seenColors.add(colorName.toLowerCase());
           colors.push(colorName);
         }
+      } else if (f.startsWith(TRYON_FEATURE_PREFIX)) {
+        try {
+          fallbackTryOn = JSON.parse(
+            f.slice(TRYON_FEATURE_PREFIX.length)
+          ) as Partial<ProductTryOnConfig>;
+        } catch {
+          // ignore malformed fallback metadata
+        }
       } else {
         const trimmed = f.trim();
         if (trimmed) features.push(trimmed);
@@ -52,21 +110,73 @@ export function splitFeaturesAndColors(
     }
   }
 
+  const hasNativeTryOn =
+    row?.tryon_enabled !== undefined || row?.tryon_overlay_url !== undefined;
+
+  const tryOn = hasNativeTryOn
+    ? normalizeTryOnConfig({
+        enabled: row?.tryon_enabled,
+        overlayUrl: row?.tryon_overlay_url ?? null,
+        aspectRatio:
+          row?.tryon_aspect_ratio !== undefined && row?.tryon_aspect_ratio !== null
+            ? Number(row.tryon_aspect_ratio)
+            : undefined,
+        scaleFactor:
+          row?.tryon_scale_factor !== undefined && row?.tryon_scale_factor !== null
+            ? Number(row.tryon_scale_factor)
+            : undefined,
+        offsetX:
+          row?.tryon_offset_x !== undefined && row?.tryon_offset_x !== null
+            ? Number(row.tryon_offset_x)
+            : undefined,
+        offsetY:
+          row?.tryon_offset_y !== undefined && row?.tryon_offset_y !== null
+            ? Number(row.tryon_offset_y)
+            : undefined,
+        colorVariants: Array.isArray(row?.tryon_color_variants)
+          ? row.tryon_color_variants
+          : undefined,
+      })
+    : normalizeTryOnConfig(fallbackTryOn);
+
+  return { features, colors, tryOn };
+}
+
+export function splitFeaturesAndColors(
+  rawFeatures: unknown,
+  rawColors?: unknown
+): { features: string[]; colors: string[] } {
+  const { features, colors } = splitFeaturesAndMeta(rawFeatures, {
+    colors: Array.isArray(rawColors) ? rawColors : undefined,
+  });
   return { features, colors };
+}
+
+export function encodeFeaturesWithMetaFallback(
+  features: string[],
+  colors: string[],
+  tryOn?: ProductTryOnConfig | null
+): string[] {
+  const cleanFeatures = features.filter(
+    (f) =>
+      !f.startsWith(COLOR_FEATURE_PREFIX) && !f.startsWith(TRYON_FEATURE_PREFIX)
+  );
+  const encodedColors = colors
+    .map((c) => c.trim())
+    .filter(Boolean)
+    .map((c) => `${COLOR_FEATURE_PREFIX}${c}`);
+  const result = [...cleanFeatures, ...encodedColors];
+  if (tryOn && (tryOn.enabled || tryOn.overlayUrl || tryOn.colorVariants.length > 0)) {
+    result.push(`${TRYON_FEATURE_PREFIX}${JSON.stringify(normalizeTryOnConfig(tryOn))}`);
+  }
+  return result;
 }
 
 export function encodeFeaturesWithColorsFallback(
   features: string[],
   colors: string[]
 ): string[] {
-  const cleanFeatures = features.filter(
-    (f) => !f.startsWith(COLOR_FEATURE_PREFIX)
-  );
-  const encodedColors = colors
-    .map((c) => c.trim())
-    .filter(Boolean)
-    .map((c) => `${COLOR_FEATURE_PREFIX}${c}`);
-  return [...cleanFeatures, ...encodedColors];
+  return encodeFeaturesWithMetaFallback(features, colors);
 }
 
 export function isMissingColorsColumnError(error: unknown): boolean {
@@ -77,12 +187,12 @@ export function isMissingColorsColumnError(error: unknown): boolean {
     (errObj.code === 'PGRST204' ||
       errObj.code === '42703' ||
       msg.includes('column')) &&
-    msg.includes('colors')
+    (msg.includes('colors') || msg.includes('tryon_'))
   );
 }
 
 export function mapProduct(row: ProductRow): ProductDTO {
-  const { features, colors } = splitFeaturesAndColors(row.features, row.colors);
+  const { features, colors, tryOn } = splitFeaturesAndMeta(row.features, row);
   return {
     id: String(row.id),
     name: row.name,
@@ -96,6 +206,7 @@ export function mapProduct(row: ProductRow): ProductDTO {
     stockCount: Number(row.stock_count ?? 0),
     images: Array.isArray(row.images) ? row.images : [],
     colors,
+    tryOn,
     description: row.description,
     features,
     isNewArrival: Boolean(row.is_new_arrival),

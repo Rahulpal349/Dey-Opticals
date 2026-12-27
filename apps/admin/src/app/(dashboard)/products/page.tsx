@@ -2,11 +2,13 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { Search, Plus, Edit2, Trash2, X } from 'lucide-react';
+import { Search, Plus, Edit2, Trash2, X, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ProductImageUploader } from '@/components/products/ProductImageUploader';
+import { TryOnAssetManager } from '@/components/products/TryOnAssetManager';
+import { DEFAULT_TRYON_CONFIG } from '@/shared/lib/mappers';
 import toast from 'react-hot-toast';
-import type { ProductDTO } from '@/shared/types/database';
+import type { ProductDTO, ProductTryOnConfig } from '@/shared/types/database';
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<ProductDTO[]>([]);
@@ -28,6 +30,7 @@ export default function AdminProductsPage() {
     stockCount: '',
     images: [] as string[],
     colorsText: '',
+    tryOn: { ...DEFAULT_TRYON_CONFIG } as ProductTryOnConfig,
     description: '',
     featuresText: '',
     isNewArrival: false,
@@ -72,6 +75,7 @@ export default function AdminProductsPage() {
       stockCount: '',
       images: [],
       colorsText: '',
+      tryOn: { ...DEFAULT_TRYON_CONFIG },
       description: '',
       featuresText: '',
       isNewArrival: false,
@@ -92,6 +96,7 @@ export default function AdminProductsPage() {
       stockCount: product.stockCount.toString(),
       images: product.images && product.images.length > 0 ? [...product.images] : [],
       colorsText: (product.colors ?? []).join(', '),
+      tryOn: product.tryOn ? { ...product.tryOn } : { ...DEFAULT_TRYON_CONFIG },
       description: product.description || '',
       featuresText: (product.features ?? []).join(', '),
       isNewArrival: Boolean(product.isNewArrival),
@@ -148,6 +153,7 @@ export default function AdminProductsPage() {
         .split(',')
         .map((c) => c.trim())
         .filter(Boolean),
+      tryOn: formData.tryOn,
       description: formData.description,
       features: formData.featuresText
         .split(',')
@@ -251,7 +257,14 @@ export default function AdminProductsPage() {
                           )}
                         </div>
                         <div>
-                          <p className="font-semibold text-slate-900">{product.name}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="font-semibold text-slate-900">{product.name}</p>
+                            {product.tryOn?.enabled && product.tryOn?.overlayUrl && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-semibold">
+                                <Camera className="w-3 h-3" /> Try-On
+                              </span>
+                            )}
+                          </div>
                           <p className="text-xs text-gray-500">{product.brand}</p>
                         </div>
                       </div>
@@ -536,6 +549,20 @@ export default function AdminProductsPage() {
                       setFormData({ ...formData, featuresText: e.target.value })
                     }
                     className="w-full border rounded-lg px-3 py-2"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <TryOnAssetManager
+                    value={formData.tryOn}
+                    productColors={formData.colorsText
+                      .split(',')
+                      .map((c) => c.trim())
+                      .filter(Boolean)}
+                    onChange={(nextTryOn) =>
+                      setFormData((prev) => ({ ...prev, tryOn: nextTryOn }))
+                    }
+                    onUploadingChange={setUploadingImages}
                   />
                 </div>
               </div>

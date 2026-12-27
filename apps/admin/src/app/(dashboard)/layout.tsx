@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   Users,
+  Camera,
   LogOut,
   ExternalLink,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const navItems = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Products', href: '/products', icon: Package },
+    { name: 'Virtual Try-On', href: '/try-on', icon: Camera },
     { name: 'Orders', href: '/orders', icon: ShoppingCart },
     { name: 'Bookings', href: '/bookings', icon: Calendar },
     { name: 'Messages', href: '/messages', icon: MessageSquare },

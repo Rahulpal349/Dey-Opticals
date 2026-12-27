@@ -132,9 +132,38 @@ describe('Admin validation schemas', () => {
         mrp: 1600,
         stockCount: 5,
         images: ['https://example.com/1.webp'],
-        description: 'Frame without extra colors configured',
+        tryOn: {
+          enabled: true,
+          overlayUrl: 'https://example.com/aviator-overlay.png',
+          aspectRatio: 2.45,
+          scaleFactor: 2.15,
+          offsetX: 0,
+          offsetY: -0.02,
+          colorVariants: [
+            { color: 'Gold', overlayUrl: 'https://example.com/gold.png' },
+          ],
+        },
+        description: 'Frame with try-on overlay configured',
       }).success
     ).toBe(true);
+
+    expect(
+      adminProductSchema.safeParse({
+        name: 'Invalid Try-On Enabled Without PNG',
+        brand: 'Ray-Ban',
+        category: 'eyeglasses',
+        frameShape: 'round',
+        price: 1200,
+        mrp: 1600,
+        stockCount: 5,
+        images: ['https://example.com/1.webp'],
+        tryOn: {
+          enabled: true,
+          overlayUrl: null,
+        },
+        description: 'Should fail without PNG asset',
+      }).success
+    ).toBe(false);
 
     expect(
       adminProductSchema.safeParse({

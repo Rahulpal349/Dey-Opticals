@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProductCard } from '@/components/ui/ProductCard';
 import { HomeHeroCarousel } from '@/components/home/HomeHeroCarousel';
+import { SeniorEyeSpecialists } from '@/components/home/SeniorEyeSpecialists';
 import { BrandWordmark } from '@/components/ui/BrandWordmark';
 import { createPublicClient } from '@/lib/supabase/public';
 import { mapProduct } from '@/shared/lib/mappers';
@@ -423,7 +424,14 @@ export default async function Home() {
         <div className="gold-divider my-2" />
       </div>
 
-      {/* 10. At Your Service & Customer Testimonials */}
+      {/* 10. Consult Our Senior Eye Specialists */}
+      <SeniorEyeSpecialists />
+
+      <div className="container mx-auto px-3 sm:px-4 md:px-6">
+        <div className="gold-divider my-2" />
+      </div>
+
+      {/* 11. At Your Service & Customer Testimonials */}
       <section className="py-8 sm:py-12 container mx-auto px-3 sm:px-4 md:px-6">
         {/* At Your Service */}
         <div className="bg-primary liquid-glass-dark rounded-3xl p-5 sm:p-8 text-white mb-8">

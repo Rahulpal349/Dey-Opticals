@@ -145,6 +145,13 @@ create table if not exists public.products (
   stock_count integer not null default 0 check (stock_count >= 0),
   images text[] not null default '{}',
   colors text[] not null default '{}',
+  tryon_enabled boolean not null default false,
+  tryon_overlay_url text,
+  tryon_aspect_ratio numeric(6, 3) not null default 2.400,
+  tryon_scale_factor numeric(5, 3) not null default 2.150,
+  tryon_offset_x numeric(6, 3) not null default 0.000,
+  tryon_offset_y numeric(6, 3) not null default 0.000,
+  tryon_color_variants jsonb not null default '[]'::jsonb,
   description text not null,
   features text[] not null default '{}',
   is_new_arrival boolean not null default false,
@@ -153,7 +160,14 @@ create table if not exists public.products (
 );
 
 alter table public.products
-  add column if not exists colors text[] not null default '{}';
+  add column if not exists colors text[] not null default '{}',
+  add column if not exists tryon_enabled boolean not null default false,
+  add column if not exists tryon_overlay_url text,
+  add column if not exists tryon_aspect_ratio numeric(6, 3) not null default 2.400,
+  add column if not exists tryon_scale_factor numeric(5, 3) not null default 2.150,
+  add column if not exists tryon_offset_x numeric(6, 3) not null default 0.000,
+  add column if not exists tryon_offset_y numeric(6, 3) not null default 0.000,
+  add column if not exists tryon_color_variants jsonb not null default '[]'::jsonb;
 
 create index if not exists products_category_idx on public.products (category);
 create index if not exists products_frame_shape_idx on public.products (frame_shape);
@@ -469,5 +483,51 @@ create policy "Admins can delete product images"
   to authenticated
   using (
     bucket_id = 'product-image'
+    and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
+
+-- 12. Storage bucket & RLS policies for transparent 2D Try-On PNG overlays
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('tryon-assets', 'tryon-assets', true, 2097152, array['image/png'])
+on conflict (id) do update
+set
+  public = true,
+  file_size_limit = 2097152,
+  allowed_mime_types = array['image/png'];
+
+drop policy if exists "Public can view tryon assets" on storage.objects;
+create policy "Public can view tryon assets"
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id = 'tryon-assets');
+
+drop policy if exists "Admins can upload tryon assets" on storage.objects;
+create policy "Admins can upload tryon assets"
+  on storage.objects for insert
+  to authenticated
+  with check (
+    bucket_id = 'tryon-assets'
+    and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
+
+drop policy if exists "Admins can update tryon assets" on storage.objects;
+create policy "Admins can update tryon assets"
+  on storage.objects for update
+  to authenticated
+  using (
+    bucket_id = 'tryon-assets'
+    and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  )
+  with check (
+    bucket_id = 'tryon-assets'
+    and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
+
+drop policy if exists "Admins can delete tryon assets" on storage.objects;
+create policy "Admins can delete tryon assets"
+  on storage.objects for delete
+  to authenticated
+  using (
+    bucket_id = 'tryon-assets'
     and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
   );

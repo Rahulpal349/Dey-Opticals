@@ -3,9 +3,11 @@ import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { requireAdmin } from '@/lib/auth';
 import { adminProductSchema } from '@/lib/validations';
 import {
-  encodeFeaturesWithColorsFallback,
+  DEFAULT_TRYON_CONFIG,
+  encodeFeaturesWithMetaFallback,
   isMissingColorsColumnError,
   mapProduct,
+  normalizeTryOnConfig,
 } from '@/shared/lib/mappers';
 import type { ProductRow } from '@/shared/types/database';
 
@@ -74,6 +76,10 @@ export async function POST(request: Request) {
         ? Math.round(((data.mrp - data.price) / data.mrp) * 100)
         : 0;
 
+    const tryOnConfig = data.tryOn
+      ? normalizeTryOnConfig(data.tryOn)
+      : DEFAULT_TRYON_CONFIG;
+
     const basePayload = {
       name: data.name,
       slug,
@@ -95,6 +101,13 @@ export async function POST(request: Request) {
       .insert({
         ...basePayload,
         colors: data.colors,
+        tryon_enabled: tryOnConfig.enabled,
+        tryon_overlay_url: tryOnConfig.overlayUrl,
+        tryon_aspect_ratio: tryOnConfig.aspectRatio,
+        tryon_scale_factor: tryOnConfig.scaleFactor,
+        tryon_offset_x: tryOnConfig.offsetX,
+        tryon_offset_y: tryOnConfig.offsetY,
+        tryon_color_variants: tryOnConfig.colorVariants,
         features: data.features,
       })
       .select('*')
@@ -105,7 +118,11 @@ export async function POST(request: Request) {
         .from('products')
         .insert({
           ...basePayload,
-          features: encodeFeaturesWithColorsFallback(data.features, data.colors),
+          features: encodeFeaturesWithMetaFallback(
+            data.features,
+            data.colors,
+            tryOnConfig
+          ),
         })
         .select('*')
         .single();

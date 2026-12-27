@@ -22,6 +22,21 @@ export type BookingTimeSlot = 'Morning' | 'Afternoon' | 'Evening';
 export type BookingStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled';
 export type UserRole = 'customer' | 'admin';
 
+export interface TryOnColorVariant {
+  color: string;
+  overlayUrl: string;
+}
+
+export interface ProductTryOnConfig {
+  enabled: boolean;
+  overlayUrl: string | null;
+  aspectRatio: number;
+  scaleFactor: number;
+  offsetX: number;
+  offsetY: number;
+  colorVariants: TryOnColorVariant[];
+}
+
 export interface ProductRow {
   id: number;
   name: string;
@@ -35,6 +50,13 @@ export interface ProductRow {
   stock_count: number;
   images: string[];
   colors?: string[];
+  tryon_enabled?: boolean;
+  tryon_overlay_url?: string | null;
+  tryon_aspect_ratio?: number | string | null;
+  tryon_scale_factor?: number | string | null;
+  tryon_offset_x?: number | string | null;
+  tryon_offset_y?: number | string | null;
+  tryon_color_variants?: TryOnColorVariant[] | null;
   description: string;
   features: string[];
   is_new_arrival: boolean;
@@ -55,6 +77,7 @@ export interface ProductDTO {
   stockCount: number;
   images: string[];
   colors: string[];
+  tryOn: ProductTryOnConfig;
   description: string;
   features: string[];
   isNewArrival: boolean;
