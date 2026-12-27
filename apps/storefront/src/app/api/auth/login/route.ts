@@ -25,7 +25,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { email, password } = result.data;
+    const email = result.data.email.trim().toLowerCase();
+    const password = result.data.password;
     const supabase = createClient();
 
     const { error } = await supabase.auth.signInWithPassword({
@@ -34,6 +35,19 @@ export async function POST(request: Request) {
     });
 
     if (error) {
+      const msg = (error.message || '').toLowerCase();
+      const errCode = (error as { code?: string }).code;
+      if (errCode === 'email_not_confirmed' || msg.includes('not confirmed')) {
+        return NextResponse.json(
+          {
+            error:
+              'Please verify your email address before signing in. Check your inbox for the confirmation link.',
+            code: 'email_not_confirmed',
+          },
+          { status: 403 }
+        );
+      }
+
       return NextResponse.json(
         { error: 'Invalid email or password' },
         { status: 401 }

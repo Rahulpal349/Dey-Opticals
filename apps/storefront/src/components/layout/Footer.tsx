@@ -89,6 +89,8 @@ export const Footer: React.FC = () => {
             </h3>
             <ul className="space-y-3">
               {[
+                { name: 'My Account', href: '/profile' },
+                { name: 'Sign In / Register', href: '/login' },
                 { name: 'About Us', href: '/about' },
                 { name: 'FAQ', href: '/faq' },
                 { name: 'Shipping Policy', href: '/shipping-policy' },

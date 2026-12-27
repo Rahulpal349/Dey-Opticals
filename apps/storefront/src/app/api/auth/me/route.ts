@@ -1,7 +1,23 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { mapUser } from '@/shared/lib/mappers';
 import type { AddressRow, ProfileRow } from '@/shared/types/database';
+
+const profileUpdateSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Name must be at least 2 characters')
+    .max(80)
+    .optional(),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\d{10}$/, 'Phone must be a valid 10-digit number')
+    .optional()
+    .or(z.literal('')),
+});
 
 export const dynamic = 'force-dynamic';
 
@@ -72,18 +88,43 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json();
-    const phone = typeof body.phone === 'string' ? body.phone.trim() : null;
-    const name = typeof body.name === 'string' ? body.name.trim() : undefined;
+    const raw = await request.json();
+    const parsed = profileUpdateSchema.safeParse(raw);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0].message },
+        { status: 400 }
+      );
+    }
 
-    const updates: Record<string, string | null> = {};
-    if (phone !== undefined) updates.phone = phone || null;
-    if (name) updates.name = name;
+    const fallbackName =
+      (user.user_metadata?.name as string | undefined)?.trim() ||
+      user.email?.split('@')[0] ||
+      'Customer';
+
+    const payload: {
+      id: string;
+      email: string;
+      name?: string;
+      phone?: string | null;
+    } = {
+      id: user.id,
+      email: user.email || '',
+    };
+
+    if (parsed.data.name !== undefined) {
+      payload.name = parsed.data.name;
+    } else {
+      payload.name = fallbackName;
+    }
+
+    if (parsed.data.phone !== undefined) {
+      payload.phone = parsed.data.phone || null;
+    }
 
     const { data: updatedProfile, error } = await supabase
       .from('profiles')
-      .update(updates)
-      .eq('id', user.id)
+      .upsert(payload, { onConflict: 'id' })
       .select('id, name, email, phone, role, created_at, updated_at')
       .single();
 

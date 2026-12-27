@@ -25,34 +25,70 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name, email, phone, password } = result.data;
+    const normalizedEmail = result.data.email.trim().toLowerCase();
+    const cleanName = result.data.name.trim();
+    const cleanPhone = result.data.phone?.trim() || null;
+    const password = result.data.password;
+
+    const rawNext = typeof body.redirect === 'string' ? body.redirect : '/profile';
+    const safeNext =
+      rawNext.startsWith('/') && !rawNext.startsWith('//')
+        ? rawNext
+        : '/profile';
+
     const supabase = createClient();
     const origin = new URL(request.url).origin;
 
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: normalizedEmail,
       password,
       options: {
-        emailRedirectTo: `${origin}/auth/callback?next=/profile`,
+        emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(
+          safeNext
+        )}`,
         data: {
-          name,
-          phone: phone || null,
+          name: cleanName,
+          phone: cleanPhone,
         },
       },
     });
 
     if (error) {
-      const status = error.message.toLowerCase().includes('already') ? 400 : 400;
-      return NextResponse.json({ error: error.message }, { status });
+      const msg = error.message || 'Unable to create account';
+      const lower = msg.toLowerCase();
+      const status = lower.includes('already')
+        ? 409
+        : lower.includes('rate limit')
+        ? 429
+        : 400;
+      return NextResponse.json({ error: msg }, { status });
+    }
+
+    // When email confirmation is enabled, Supabase returns an existing confirmed user
+    // with an empty identities array instead of throwing an error.
+    if (
+      data.user &&
+      Array.isArray(data.user.identities) &&
+      data.user.identities.length === 0
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            'An account with this email already exists. Please sign in instead.',
+        },
+        { status: 409 }
+      );
     }
 
     return NextResponse.json(
       {
         success: true,
+        authenticated: Boolean(data.session),
         needsEmailConfirmation: !data.session,
+        email: normalizedEmail,
         message: data.session
-          ? 'User created successfully'
-          : 'Account created! Please check your email to confirm your account before logging in.',
+          ? 'Account created and signed in successfully'
+          : 'Account created! Please check your email to confirm your account before signing in.',
       },
       { status: 201 }
     );
