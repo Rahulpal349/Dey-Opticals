@@ -75,29 +75,11 @@ export default async function Home() {
     { label: 'Square', slug: 'square' },
   ];
 
-  const featuredCollections = [
-    {
-      title: 'Signature Eyeglasses',
-      subtitle: 'Titanium, acetate & featherlight everyday frames',
-      image: '/banner1.jpg',
-      href: '/products?category=eyeglasses',
-      tag: 'Popular',
-    },
-    {
-      title: 'Polarized Sunglasses',
-      subtitle: '100% UV protection for sunny drives & outdoors',
-      image: '/banner3.jpg',
-      href: '/products?category=sunglasses',
-      tag: 'UV400',
-    },
-    {
-      title: 'Blue-Block Workwear',
-      subtitle: 'Digital eye-strain relief for long screen hours',
-      image: '/banner2.jpg',
-      href: '/products?category=computer-glasses',
-      tag: 'Screen Safe',
-    },
-  ];
+  const customerGallery = Array.from({ length: 8 }, (_, i) => ({
+    id: i + 1,
+    src: `/customer${i + 1}.jpg`,
+    alt: `Dey Opticals happy customer ${i + 1}`,
+  }));
 
   const services = [
     {
@@ -346,51 +328,49 @@ export default async function Home() {
         <div className="gold-divider my-2" />
       </div>
 
-      {/* 6. Featured Collections */}
+      {/* 6. Customer Gallery */}
       <section className="py-6 sm:py-10 container mx-auto px-3 sm:px-4 md:px-6">
-        <div className="flex items-center justify-between mb-4 sm:mb-6">
+        <div className="flex items-end justify-between gap-3 mb-4 sm:mb-6">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-gold">
-              Curated Edits
+              Happy Eyewear Family
             </p>
+            <div className="red-accent-bar my-1.5" />
             <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary">
-              Featured Collections
+              Customer Gallery
             </h2>
           </div>
-          <Link href="/products" className="text-xs sm:text-sm font-semibold text-signature hover:text-primary transition-colors">
-            Explore
-          </Link>
+          <span className="text-xs sm:text-sm font-medium text-muted">
+            {customerGallery.length} Verified Looks
+          </span>
         </div>
-        <div className="flex overflow-x-auto pb-2 gap-3.5 snap-x scrollbar-hide md:grid md:grid-cols-3">
-          {featuredCollections.map((col) => (
-            <Link
-              key={col.title}
-              href={col.href}
-              className="snap-start shrink-0 w-[78vw] max-w-[300px] md:w-auto md:max-w-none group"
-            >
-              <div className="relative aspect-[16/10] rounded-3xl overflow-hidden shadow-glass border border-gold/30">
-                <Image
-                  src={col.image}
-                  alt={col.title}
-                  fill
-                  sizes="(max-width: 768px) 78vw, 33vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/35 to-transparent" />
-                <div className="absolute top-3 left-3">
-                  <span className="px-2.5 py-1 rounded-full liquid-glass-dark text-[10px] font-semibold uppercase tracking-wider text-gold">
-                    {col.tag}
-                  </span>
-                </div>
-                <div className="absolute bottom-0 inset-x-0 p-4 text-white">
-                  <h3 className="font-heading font-bold text-base sm:text-lg mb-0.5">
-                    {col.title}
-                  </h3>
-                  <p className="text-xs text-white/80 line-clamp-1">{col.subtitle}</p>
-                </div>
+
+        <div className="liquid-glass rounded-3xl p-3 sm:p-4 border border-gold/25 overflow-hidden">
+          <div className="flex w-max animate-marquee hover:[animation-play-state:paused] active:[animation-play-state:paused]">
+            {[0, 1].map((dupIndex) => (
+              <div
+                key={dupIndex}
+                aria-hidden={dupIndex === 1 || undefined}
+                className="flex items-center gap-3 pr-3 shrink-0"
+              >
+                {customerGallery.map((item) => (
+                  <div
+                    key={`${dupIndex}-${item.id}`}
+                    className="relative w-[84px] h-[84px] sm:w-[116px] sm:h-[116px] rounded-2xl overflow-hidden bg-soft border border-gold/35 shadow-sm shrink-0 group"
+                  >
+                    <Image
+                      src={item.src}
+                      alt={dupIndex === 1 ? '' : item.alt}
+                      fill
+                      loading="eager"
+                      sizes="(max-width: 640px) 96px, 128px"
+                      className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                ))}
               </div>
-            </Link>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
