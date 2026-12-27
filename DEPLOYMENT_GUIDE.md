@@ -19,13 +19,15 @@
    - Events: `payment.captured`, `payment.failed`, `refund.processed`
 2. Store the webhook secret in `RAZORPAY_WEBHOOK_SECRET`.
 
-## 3. Deploy to Vercel (Recommended Monorepo Setup)
-Deploy `apps/storefront` and `apps/admin` as two separate Vercel projects connected to the same Git repository:
+## 3. Deploy to Vercel (Monorepo Setup)
+A root [`vercel.json`](./vercel.json) is configured to build and serve the Storefront (`apps/storefront`) automatically when deploying from the repository root (`npm run build --workspace=apps/storefront`, output directory `apps/storefront/.next`).
+
+For deploying **both** `apps/storefront` and `apps/admin` as separate Vercel projects connected to the same Git repository:
 
 1. **Storefront Project**:
-   - Root Directory: `apps/storefront`
-   - Install Command (from repo root or Vercel monorepo auto-detect): `npm install`
-   - Build Command: `npm run build`
+   - Root Directory: `.` (uses root `vercel.json`) **or** `apps/storefront`
+   - Install Command: `npm install`
+   - Build Command: `npm run build --workspace=apps/storefront` (or `npm run build` when Root Directory is `apps/storefront`)
    - Environment Variables: configure all variables listed in [`ENVIRONMENT_SETUP.md`](./ENVIRONMENT_SETUP.md#storefront-appsstorefrontenvlocal), including `NEXT_PUBLIC_SITE_URL`.
 
 2. **Admin Project** (e.g., `admin.deyopticals.com`):
