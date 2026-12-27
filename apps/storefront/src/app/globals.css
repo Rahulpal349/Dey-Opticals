@@ -36,7 +36,7 @@
       radial-gradient(at 100% 8%, rgb(var(--brand-navy-rgb) / 0.05) 0px, transparent 48%),
       radial-gradient(at 50% 95%, rgb(var(--surface-grey-rgb) / 0.7) 0px, transparent 58%);
     background-attachment: fixed;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
@@ -162,7 +162,7 @@
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 

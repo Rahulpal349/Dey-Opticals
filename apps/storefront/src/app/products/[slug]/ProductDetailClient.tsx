@@ -46,7 +46,7 @@ function resolveColorSwatch(colorName: string): string {
 
 export default function ProductDetailClient({ slug }: { slug: string }) {
   const router = useRouter();
-  const { cart, addToCart, addToWishlist, removeFromWishlist, isInWishlist } = useStore();
+  const { addToCart, addToWishlist, removeFromWishlist, isInWishlist } = useStore();
   const galleryRef = useRef<HTMLDivElement>(null);
 
   const [product, setProduct] = useState<ProductDTO | null>(null);
@@ -72,7 +72,6 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
   }, [availableColors]);
 
   const isWishlisted = mounted && product ? isInWishlist(product.id) : false;
-  const cartCount = mounted ? cart.reduce((acc, item) => acc + item.quantity, 0) : 0;
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -143,9 +142,20 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
       slug: product.slug,
       quantity,
     });
-    toast.success(
-      selectedColor ? `Added to cart (${selectedColor})` : 'Added to cart'
-    );
+    toast.success((t) => (
+      <span className="flex items-center gap-2.5">
+        <span>
+          {selectedColor ? `Added to cart (${selectedColor})` : 'Added to cart'}
+        </span>
+        <Link
+          href="/cart"
+          onClick={() => toast.dismiss(t.id)}
+          className="font-bold text-signature underline shrink-0"
+        >
+          View Cart
+        </Link>
+      </span>
+    ));
   };
 
   const handleBuyNow = () => {
@@ -177,8 +187,9 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="container mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-7 animate-fade-in">
-      {/* Breadcrumb */}
+    <>
+      <div className="container mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-7 pb-24 md:pb-8 animate-fade-in">
+        {/* Breadcrumb */}
       <div className="text-xs sm:text-sm text-muted mb-4 sm:mb-6 capitalize truncate">
         <Link href="/" className="hover:text-signature transition-colors">
           Home
@@ -540,29 +551,18 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
           </div>
         </section>
       )}
+      </div>
 
       {/* Mobile Fixed Bottom Action Bar (Add to Cart & Buy Now) */}
       <div
+        data-testid="mobile-pdp-footer"
         className="md:hidden fixed inset-x-0 bottom-0 z-50 liquid-glass-nav rounded-t-3xl border-t border-gold/40 px-3 pt-2.5"
         style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
       >
-        <div className="max-w-lg mx-auto flex items-center gap-2">
-          <Link
-            href="/cart"
-            className="relative w-11 h-11 rounded-xl border border-gold/40 bg-white flex items-center justify-center text-primary hover:text-signature shrink-0 active:scale-95 transition-transform"
-            aria-label="View shopping cart"
-          >
-            <ShoppingBag className="w-5 h-5" />
-            {cartCount > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-signature text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
-                {cartCount}
-              </span>
-            )}
-          </Link>
-
+        <div className="max-w-lg mx-auto grid grid-cols-2 gap-2.5">
           <Button
             size="lg"
-            className="flex-1 h-11 text-sm font-semibold gap-1.5"
+            className="w-full h-11 text-sm font-semibold gap-1.5"
             onClick={handleAddToCart}
             disabled={product.stockCount === 0}
           >
@@ -573,7 +573,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
           <Button
             variant="promo"
             size="lg"
-            className="flex-1 h-11 text-sm font-semibold gap-1.5"
+            className="w-full h-11 text-sm font-semibold gap-1.5"
             onClick={handleBuyNow}
             disabled={product.stockCount === 0}
           >
@@ -591,6 +591,6 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
           preloadedProducts={related}
         />
       )}
-    </div>
+    </>
   );
 }
