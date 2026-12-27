@@ -17,7 +17,7 @@ const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'collection-2026',
     title: 'Dey Opticals — Clear Vision, Brighter Tomorrow',
-    mobileImage: '/banner1.jpg',
+    mobileImage: '/banner-mobile-1.webp',
     desktopImage: '/banner1.jpg',
     href: '/products',
   },
@@ -75,51 +75,37 @@ export const HomeHeroCarousel: React.FC = () => {
           onScroll={handleScroll}
           className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide"
         >
-          {HERO_SLIDES.map((slide, idx) => {
-            const sameArtwork = slide.mobileImage === slide.desktopImage;
-            return (
-              <div
-                key={slide.id}
-                className="relative w-full shrink-0 snap-start aspect-square md:aspect-[127/55] flex items-center"
+          {HERO_SLIDES.map((slide, idx) => (
+            <div
+              key={slide.id}
+              className="relative w-full shrink-0 snap-start aspect-square md:aspect-[127/55] flex items-center"
+            >
+              <Link
+                href={slide.href}
+                aria-label={slide.title}
+                className="relative block w-full h-full group overflow-hidden"
               >
-                <Link
-                  href={slide.href}
-                  aria-label={slide.title}
-                  className="relative block w-full h-full group overflow-hidden"
-                >
-                  {sameArtwork ? (
-                    <Image
-                      src={slide.desktopImage}
-                      alt={slide.title}
-                      fill
-                      priority={idx === 0}
-                      sizes="(max-width: 1280px) 96vw, 1280px"
-                      className="object-contain bg-soft md:object-cover transition-transform duration-500 group-hover:scale-[1.01]"
-                    />
-                  ) : (
-                    <>
-                      <Image
-                        src={slide.mobileImage}
-                        alt={slide.title}
-                        fill
-                        loading="eager"
-                        sizes="(max-width: 767px) 96vw, 1px"
-                        className="object-cover md:hidden"
-                      />
-                      <Image
-                        src={slide.desktopImage}
-                        alt={slide.title}
-                        fill
-                        loading="eager"
-                        sizes="(max-width: 1280px) 96vw, 1280px"
-                        className="hidden md:block object-cover transition-transform duration-500 group-hover:scale-[1.01]"
-                      />
-                    </>
-                  )}
-                </Link>
-              </div>
-            );
-          })}
+                <Image
+                  src={slide.mobileImage}
+                  alt={slide.title}
+                  fill
+                  priority={idx === 0}
+                  loading={idx === 0 ? undefined : 'eager'}
+                  sizes="(max-width: 767px) 96vw, 1px"
+                  className="object-cover md:hidden"
+                />
+                <Image
+                  src={slide.desktopImage}
+                  alt={slide.title}
+                  fill
+                  priority={idx === 0}
+                  loading={idx === 0 ? undefined : 'eager'}
+                  sizes="(max-width: 1280px) 96vw, 1280px"
+                  className="hidden md:block object-cover transition-transform duration-500 group-hover:scale-[1.01]"
+                />
+              </Link>
+            </div>
+          ))}
         </div>
 
         {/* Desktop Arrows */}
