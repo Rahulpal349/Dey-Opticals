@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -44,9 +44,12 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 
+const AUTO_SLIDE_INTERVAL_MS = 4000;
+
 export const HomeHeroCarousel: React.FC = () => {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   const scrollToSlide = (index: number) => {
     const wrapped = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
@@ -59,6 +62,31 @@ export const HomeHeroCarousel: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    if (isPaused) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!document.hidden) {
+        const next = (activeIndex + 1) % HERO_SLIDES.length;
+        setActiveIndex(next);
+        if (trackRef.current) {
+          trackRef.current.scrollTo({
+            left: next * trackRef.current.clientWidth,
+            behavior: 'smooth',
+          });
+        }
+      }
+    }, AUTO_SLIDE_INTERVAL_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [isPaused, activeIndex]);
+
   const handleScroll = () => {
     if (!trackRef.current || trackRef.current.clientWidth === 0) return;
     const idx = Math.round(trackRef.current.scrollLeft / trackRef.current.clientWidth);
@@ -69,7 +97,15 @@ export const HomeHeroCarousel: React.FC = () => {
 
   return (
     <section className="container mx-auto px-3 sm:px-4 md:px-6 pt-3 sm:pt-5">
-      <div className="relative rounded-3xl overflow-hidden shadow-glass-lg border border-gold/30">
+      <div
+        className="relative rounded-3xl overflow-hidden shadow-glass-lg border border-gold/30"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onTouchStart={() => setIsPaused(true)}
+        onTouchEnd={() => setIsPaused(false)}
+        onFocusCapture={() => setIsPaused(true)}
+        onBlurCapture={() => setIsPaused(false)}
+      >
         <div
           ref={trackRef}
           onScroll={handleScroll}

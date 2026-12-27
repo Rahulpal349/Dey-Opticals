@@ -328,56 +328,6 @@ export default async function Home() {
         <div className="gold-divider my-2" />
       </div>
 
-      {/* 6. Customer Gallery */}
-      <section className="py-6 sm:py-10 container mx-auto px-3 sm:px-4 md:px-6">
-        <div className="flex items-end justify-between gap-3 mb-4 sm:mb-6">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-gold">
-              Happy Eyewear Family
-            </p>
-            <div className="red-accent-bar my-1.5" />
-            <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary">
-              Customer Gallery
-            </h2>
-          </div>
-          <span className="text-xs sm:text-sm font-medium text-muted">
-            {customerGallery.length} Verified Looks
-          </span>
-        </div>
-
-        <div className="liquid-glass rounded-3xl p-3 sm:p-4 border border-gold/25 overflow-hidden">
-          <div className="flex w-max animate-marquee hover:[animation-play-state:paused] active:[animation-play-state:paused]">
-            {[0, 1].map((dupIndex) => (
-              <div
-                key={dupIndex}
-                aria-hidden={dupIndex === 1 || undefined}
-                className="flex items-center gap-3 pr-3 shrink-0"
-              >
-                {customerGallery.map((item) => (
-                  <div
-                    key={`${dupIndex}-${item.id}`}
-                    className="relative w-[84px] h-[84px] sm:w-[116px] sm:h-[116px] rounded-2xl overflow-hidden bg-soft border border-gold/35 shadow-sm shrink-0 group"
-                  >
-                    <Image
-                      src={item.src}
-                      alt={dupIndex === 1 ? '' : item.alt}
-                      fill
-                      loading="eager"
-                      sizes="(max-width: 640px) 96px, 128px"
-                      className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <div className="container mx-auto px-3 sm:px-4 md:px-6">
-        <div className="gold-divider my-2" />
-      </div>
-
       {/* 7. Best Selling Products */}
       <section className="py-6 sm:py-10 container mx-auto px-3 sm:px-4 md:px-6">
         <div className="flex justify-between items-end mb-4 sm:mb-6">
@@ -478,6 +428,52 @@ export default async function Home() {
           {/* Desktop: 4-column grid */}
           <div className="hidden md:grid md:grid-cols-4 gap-4">
             {services.map((service) => renderServiceCard(service, `desk-${service.title}`))}
+          </div>
+        </div>
+
+        {/* Customer Gallery */}
+        <div className="mb-8">
+          <div className="flex items-end justify-between gap-3 mb-4">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-gold">
+                Happy Eyewear Family
+              </p>
+              <div className="red-accent-bar my-1.5" />
+              <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary">
+                Customer Gallery
+              </h2>
+            </div>
+            <span className="text-xs sm:text-sm font-medium text-muted">
+              {customerGallery.length} Verified Looks
+            </span>
+          </div>
+
+          <div className="liquid-glass rounded-3xl p-3 sm:p-4 border border-gold/25 overflow-hidden">
+            <div className="flex w-max animate-marquee hover:[animation-play-state:paused] active:[animation-play-state:paused]">
+              {[0, 1].map((dupIndex) => (
+                <div
+                  key={dupIndex}
+                  aria-hidden={dupIndex === 1 || undefined}
+                  className="flex items-center gap-3 pr-3 shrink-0"
+                >
+                  {customerGallery.map((item) => (
+                    <div
+                      key={`${dupIndex}-${item.id}`}
+                      className="relative w-[84px] h-[84px] sm:w-[116px] sm:h-[116px] rounded-2xl overflow-hidden bg-soft border border-gold/35 shadow-sm shrink-0 group"
+                    >
+                      <Image
+                        src={item.src}
+                        alt={dupIndex === 1 ? '' : item.alt}
+                        fill
+                        loading="eager"
+                        sizes="(max-width: 640px) 96px, 128px"
+                        className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
