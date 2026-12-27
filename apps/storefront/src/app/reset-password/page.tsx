@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { BrandWordmark } from '@/components/ui/BrandWordmark';
 import { createClient } from '@/lib/supabase/client';
 import toast from 'react-hot-toast';
 
@@ -52,7 +53,7 @@ export default function ResetPasswordPage() {
           Set New Password
         </h1>
         <p className="text-gray-500 text-sm mb-6 text-center">
-          Choose a strong password for your Dey Opticals account
+          Choose a strong password for your <BrandWordmark /> account
         </p>
 
         {error && (

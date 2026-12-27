@@ -1,13 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { PolicyLayout } from '@/components/layout/PolicyLayout';
+import { BrandWordmark } from '@/components/ui/BrandWordmark';
 import { MapPin, Phone, Clock, Eye, ShieldCheck, Sparkles } from 'lucide-react';
 
 export default function AboutPage() {
   return (
-    <PolicyLayout title="About Dey Opticals">
+    <PolicyLayout title={<>About <BrandWordmark /></>}>
       <p className="lead text-gray-700">
-        Dey Opticals is dedicated to bringing precision eye care, authentic eyewear, and transparent pricing to every customer — both in-store at Beliatore and online across India.
+        <BrandWordmark /> is dedicated to bringing precision eye care, authentic eyewear, and transparent pricing to every customer — both in-store at Beliatore and online across India.
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8 not-prose">
@@ -33,7 +34,7 @@ export default function AboutPage() {
         <div className="flex items-start gap-3">
           <MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-primary">Dey Opticals — Beliatore</p>
+            <p className="font-semibold text-primary"><BrandWordmark /> — Beliatore</p>
             <p>Stall No-15, Near Beliatore Gram Panchayat, Beliatore, Barjora, West Bengal 722203</p>
           </div>
         </div>

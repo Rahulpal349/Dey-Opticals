@@ -1,5 +1,6 @@
 import React from 'react';
 import { PolicyLayout } from '@/components/layout/PolicyLayout';
+import { BrandWordmark } from '@/components/ui/BrandWordmark';
 
 export default function TermsPage() {
   return (
@@ -18,12 +19,12 @@ export default function TermsPage() {
 
       <h3>3. Accuracy of Prescriptions</h3>
       <p>
-        If you are ordering prescription lenses, you guarantee that the prescription information you provide is valid, accurate, and provided by a certified optometrist or ophthalmologist. Dey Opticals is not responsible for any issues arising from incorrectly submitted prescriptions.
+        If you are ordering prescription lenses, you guarantee that the prescription information you provide is valid, accurate, and provided by a certified optometrist or ophthalmologist. <BrandWordmark /> is not responsible for any issues arising from incorrectly submitted prescriptions.
       </p>
 
       <h3>4. Intellectual Property</h3>
       <p>
-        All content on this website, including text, graphics, logos, images, and software, is the property of Dey Opticals and is protected by copyright and intellectual property laws. You may not reproduce, distribute, or create derivative works without our written consent.
+        All content on this website, including text, graphics, logos, images, and software, is the property of <BrandWordmark /> and is protected by copyright and intellectual property laws. You may not reproduce, distribute, or create derivative works without our written consent.
       </p>
     </PolicyLayout>
   );

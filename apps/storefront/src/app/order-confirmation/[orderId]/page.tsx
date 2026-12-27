@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { CheckCircle2, Package, Truck, Home, Download } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { BrandWordmark } from '@/components/ui/BrandWordmark';
 import toast from 'react-hot-toast';
 import type { OrderDTO } from '@/shared/types/database';
 
@@ -95,7 +96,7 @@ export default function OrderConfirmationPage() {
           Order Confirmed!
         </h1>
         <p className="text-sm sm:text-base text-gray-600 mb-2">
-          Thank you for shopping with Dey Opticals.
+          Thank you for shopping with <BrandWordmark />.
         </p>
         <p className="text-xs sm:text-sm text-gray-500 mb-8">
           Your order ID is{' '}
@@ -125,7 +126,7 @@ export default function OrderConfirmationPage() {
         <div className="bg-white/75 border border-white rounded-2xl p-4 sm:p-5 mb-8 text-left text-sm max-w-lg mx-auto">
           <p className="font-semibold text-gray-900 mb-1">Tax Invoice (GST)</p>
           <p className="text-gray-600 text-xs sm:text-sm mb-3">
-            A GST-compliant tax invoice will be sent to your registered email address shortly. Dey Opticals is a GST-registered business.
+            A GST-compliant tax invoice will be sent to your registered email address shortly. <BrandWordmark /> is a GST-registered business.
           </p>
           <Button
             variant="outline"

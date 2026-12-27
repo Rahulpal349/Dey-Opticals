@@ -9,6 +9,7 @@ import { PriceTag } from '@/components/ui/PriceTag';
 import { Badge } from '@/components/ui/Badge';
 import { Heart, ShieldCheck, Truck, RefreshCcw, Zap, ShoppingBag } from 'lucide-react';
 import { ProductCard } from '@/components/ui/ProductCard';
+import { BrandWordmark } from '@/components/ui/BrandWordmark';
 import { useStore } from '@/store/useStore';
 import toast from 'react-hot-toast';
 import type { ProductDTO } from '@/shared/types/database';
@@ -239,7 +240,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
         {/* Product Details */}
         <div className="liquid-glass rounded-3xl p-5 sm:p-7 flex flex-col border border-gold/25">
           <span className="text-xs font-bold text-muted uppercase tracking-wider mb-1">
-            {product.brand}
+            {product.brand.trim().toLowerCase() === 'dey opticals' ? <BrandWordmark /> : product.brand}
           </span>
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-3 font-heading">
             {product.name}
@@ -307,7 +308,9 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
             </div>
             <div className="bg-ivory/90 border border-gold/25 p-3 rounded-2xl">
               <span className="text-muted block mb-0.5 text-xs">Brand</span>
-              <span className="font-semibold text-primary">{product.brand}</span>
+              <span className="font-semibold text-primary">
+                {product.brand.trim().toLowerCase() === 'dey opticals' ? <BrandWordmark /> : product.brand}
+              </span>
             </div>
             <div className="bg-ivory/90 border border-gold/25 p-3 rounded-2xl">
               <span className="text-muted block mb-0.5 text-xs">Availability</span>

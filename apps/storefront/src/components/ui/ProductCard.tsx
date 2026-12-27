@@ -10,6 +10,7 @@ import { Card } from './Card';
 import { Badge } from './Badge';
 import { PriceTag } from './PriceTag';
 import { Button } from './Button';
+import { BrandWordmark } from './BrandWordmark';
 
 export interface ProductCardProps {
   id: string | number;
@@ -161,7 +162,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Content */}
         <div className="p-2.5 sm:p-4 flex flex-col flex-grow bg-white/60">
           <span className="text-[10px] sm:text-xs font-semibold text-muted uppercase tracking-wider mb-0.5 truncate">
-            {brand}
+            {brand.trim().toLowerCase() === 'dey opticals' ? <BrandWordmark /> : brand}
           </span>
           <h3 className="font-heading font-semibold text-xs sm:text-sm md:text-base text-primary line-clamp-1 mb-1.5">
             {name}
@@ -208,7 +209,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <div className="flex items-start justify-between gap-3 mb-4">
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                  {brand}
+                  {brand.trim().toLowerCase() === 'dey opticals' ? <BrandWordmark /> : brand}
                 </p>
                 <h3 className="text-lg sm:text-xl font-bold font-heading text-primary">
                   {name}

@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Phone, Clock, MessageCircle, Mail } from 'lucide-react';
+import { BrandWordmark } from '@/components/ui/BrandWordmark';
 
 export const Footer: React.FC = () => {
   const whatsappUrl =
@@ -23,7 +24,7 @@ export const Footer: React.FC = () => {
                 className="rounded-full ring-2 ring-gold/35"
               />
               <span className="font-heading text-2xl font-bold text-primary">
-                Dey Opticals
+                <BrandWordmark />
               </span>
             </div>
             <p className="text-muted text-sm leading-relaxed">
@@ -149,7 +150,7 @@ export const Footer: React.FC = () => {
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-muted text-sm">
-            © {new Date().getFullYear()} Dey Opticals. All rights reserved.
+            © {new Date().getFullYear()} <BrandWordmark />. All rights reserved.
           </p>
           <div className="flex gap-4">
             <Link

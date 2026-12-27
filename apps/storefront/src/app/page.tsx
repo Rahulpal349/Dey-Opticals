@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProductCard } from '@/components/ui/ProductCard';
 import { HomeHeroCarousel } from '@/components/home/HomeHeroCarousel';
+import { BrandWordmark } from '@/components/ui/BrandWordmark';
 import { createPublicClient } from '@/lib/supabase/public';
 import { mapProduct } from '@/shared/lib/mappers';
 import type { ProductDTO, ProductRow } from '@/shared/types/database';
@@ -501,7 +502,12 @@ export default async function Home() {
                       <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                     </div>
                     <span className="text-[11px] text-muted block truncate">
-                      Verified Buyer • {testimonial.product}
+                      Verified Buyer •{' '}
+                      {testimonial.product === 'Dey Opticals' ? (
+                        <BrandWordmark />
+                      ) : (
+                        testimonial.product
+                      )}
                     </span>
                   </div>
                 </div>

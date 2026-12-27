@@ -1,5 +1,6 @@
 import React from 'react';
 import { PolicyLayout } from '@/components/layout/PolicyLayout';
+import { BrandWordmark } from '@/components/ui/BrandWordmark';
 
 export default function ReturnPolicyPage() {
   return (
@@ -8,7 +9,7 @@ export default function ReturnPolicyPage() {
       
       <h3>1. 14-Day Easy Returns</h3>
       <p>
-        At Dey Opticals, we want you to love your new eyewear. If you are not completely satisfied with your purchase, you can return or exchange it within 14 days of receiving your order.
+        At <BrandWordmark />, we want you to love your new eyewear. If you are not completely satisfied with your purchase, you can return or exchange it within 14 days of receiving your order.
       </p>
 
       <h3>2. Conditions for Return</h3>

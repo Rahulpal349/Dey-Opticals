@@ -50,7 +50,7 @@ function AdminLoginForm() {
             D
           </span>
           <span className="text-2xl font-bold font-heading text-slate-900">
-            Dey Opticals Admin
+            Dey <span className="text-[#D71920]">O</span>pticals Admin
           </span>
         </div>
 

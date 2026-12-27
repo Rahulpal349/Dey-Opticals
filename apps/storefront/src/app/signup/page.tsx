@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { BrandWordmark } from '@/components/ui/BrandWordmark';
 import { useStore } from '@/store/useStore';
 
 export default function SignupPage() {
@@ -81,7 +82,7 @@ export default function SignupPage() {
     <div className="container mx-auto px-3 sm:px-4 py-10 sm:py-16 flex justify-center min-h-[70vh]">
       <div className="w-full max-w-md liquid-glass rounded-3xl p-6 sm:p-8 h-fit">
         <h1 className="text-3xl font-bold font-heading mb-2 text-center text-primary">Create Account</h1>
-        <p className="text-gray-500 mb-8 text-center">Join Dey Opticals today</p>
+        <p className="text-gray-500 mb-8 text-center">Join <BrandWordmark /> today</p>
 
         {error && (
           <div className="bg-red-50 text-red-500 p-3 rounded-lg text-sm mb-6 border border-red-100">

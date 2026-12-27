@@ -7,6 +7,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { Search, Heart, X, ArrowRight } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 import { createClient } from '@/lib/supabase/client';
+import { BrandWordmark } from '@/components/ui/BrandWordmark';
 
 export const Header: React.FC = () => {
   const router = useRouter();
@@ -88,7 +89,7 @@ export const Header: React.FC = () => {
               className="rounded-full shrink-0 w-8 h-8 ring-2 ring-gold/35 group-hover:ring-signature/60 transition-all"
             />
             <span className="text-lg sm:text-xl md:text-2xl font-bold font-heading text-primary tracking-tight truncate">
-              Dey Opticals
+              <BrandWordmark />
             </span>
           </Link>
 

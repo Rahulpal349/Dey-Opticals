@@ -23,6 +23,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useStore } from '@/store/useStore';
+import { BrandWordmark } from '@/components/ui/BrandWordmark';
 
 export const MobileBottomNav: React.FC = () => {
   const pathname = usePathname();
@@ -167,7 +168,7 @@ export const MobileBottomNav: React.FC = () => {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-lg font-bold font-heading text-primary">
-                  More from Dey Opticals
+                  More from <BrandWordmark />
                 </h2>
                 <p className="text-xs text-muted">Store info, support &amp; policies</p>
               </div>
@@ -192,7 +193,7 @@ export const MobileBottomNav: React.FC = () => {
                     Store Address
                   </p>
                   <p className="text-sm font-semibold text-primary">
-                    Dey Opticals — Beliatore
+                    <BrandWordmark /> — Beliatore
                   </p>
                   <p className="text-xs text-muted leading-relaxed">
                     Stall No-15, Near Beliatore Gram Panchayat, Beliatore, Barjora, West Bengal 722203

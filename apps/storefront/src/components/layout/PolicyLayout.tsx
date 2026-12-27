@@ -1,6 +1,6 @@
 import React from 'react';
 
-export function PolicyLayout({ children, title }: { children: React.ReactNode; title: string }) {
+export function PolicyLayout({ children, title }: { children: React.ReactNode; title: React.ReactNode }) {
   return (
     <div className="container mx-auto px-3 sm:px-4 py-8 sm:py-14 max-w-4xl min-h-[70vh]">
       <div className="liquid-glass rounded-3xl p-5 sm:p-8 md:p-12">
