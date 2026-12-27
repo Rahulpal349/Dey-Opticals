@@ -228,7 +228,14 @@ create table if not exists public.messages (
 
 create index if not exists messages_created_at_idx on public.messages (created_at desc);
 
--- 8. Row Level Security (RLS)
+-- 8. Newsletter Subscribers
+create table if not exists public.newsletter_subscribers (
+  id bigint generated always as identity primary key,
+  email text not null unique,
+  created_at timestamptz not null default now()
+);
+
+-- 9. Row Level Security (RLS)
 alter table public.profiles enable row level security;
 alter table public.addresses enable row level security;
 alter table public.products enable row level security;
@@ -236,6 +243,7 @@ alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 alter table public.bookings enable row level security;
 alter table public.messages enable row level security;
+alter table public.newsletter_subscribers enable row level security;
 
 -- Profiles policies
 drop policy if exists "Users can view their own profile" on public.profiles;
@@ -389,7 +397,14 @@ create policy "Admins can update messages"
   using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
   with check ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
--- 9. Explicit Data API grants
+-- Newsletter policies (admin-only read; inserts handled via server secret key)
+drop policy if exists "Admins can view newsletter subscribers" on public.newsletter_subscribers;
+create policy "Admins can view newsletter subscribers"
+  on public.newsletter_subscribers for select
+  to authenticated
+  using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+-- 10. Explicit Data API grants
 grant usage on schema public to anon, authenticated, service_role;
 grant select on public.products to anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;

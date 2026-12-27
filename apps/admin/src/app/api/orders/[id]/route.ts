@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
+import { requireAdmin } from '@/lib/auth';
+import { adminOrderStatusSchema } from '@/lib/validations';
 import { mapOrder } from '@/shared/lib/mappers';
 import type { OrderRow } from '@/shared/types/database';
 
@@ -9,12 +11,20 @@ export async function PUT(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  try {
-    const { orderStatus } = await request.json();
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
 
-    if (!orderStatus) {
+  try {
+    const orderId = Number(params.id);
+    if (!Number.isInteger(orderId) || orderId <= 0) {
+      return NextResponse.json({ error: 'Invalid order ID' }, { status: 400 });
+    }
+
+    const raw = await request.json();
+    const parsed = adminOrderStatusSchema.safeParse(raw);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: 'orderStatus is required' },
+        { error: parsed.error.issues[0].message },
         { status: 400 }
       );
     }
@@ -22,8 +32,8 @@ export async function PUT(
     const supabase = createSupabaseAdminClient();
     const { data: updatedOrder, error } = await supabase
       .from('orders')
-      .update({ order_status: orderStatus })
-      .eq('id', Number(params.id))
+      .update({ order_status: parsed.data.orderStatus })
+      .eq('id', orderId)
       .select('*, order_items(*)')
       .maybeSingle();
 

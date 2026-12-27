@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
+import { requireAdmin } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
+
   try {
     const supabase = createSupabaseAdminClient();
 
@@ -23,10 +27,7 @@ export async function GET() {
         .from('orders')
         .select('id', { count: 'exact', head: true })
         .eq('order_status', 'pending'),
-      supabase
-        .from('orders')
-        .select('total')
-        .neq('order_status', 'cancelled'),
+      supabase.from('orders').select('total').neq('order_status', 'cancelled'),
       supabase
         .from('orders')
         .select('created_at')

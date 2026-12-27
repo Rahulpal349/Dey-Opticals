@@ -1,17 +1,41 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
+import { requireAdmin } from '@/lib/auth';
+import { adminProductUpdateSchema } from '@/lib/validations';
 import { mapProduct } from '@/shared/lib/mappers';
 import type { ProductRow } from '@/shared/types/database';
 
 export const dynamic = 'force-dynamic';
 
-// Update a product
 export async function PUT(
   request: Request,
   { params }: { params: { id: string } }
 ) {
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
+
   try {
-    const data = await request.json();
+    const productId = Number(params.id);
+    if (!Number.isInteger(productId) || productId <= 0) {
+      return NextResponse.json({ error: 'Invalid product ID' }, { status: 400 });
+    }
+
+    const raw = await request.json();
+    const parsed = adminProductUpdateSchema.safeParse({
+      ...raw,
+      ...(raw.price !== undefined ? { price: Number(raw.price) } : {}),
+      ...(raw.mrp !== undefined ? { mrp: Number(raw.mrp) } : {}),
+      ...(raw.stockCount !== undefined ? { stockCount: Number(raw.stockCount) } : {}),
+    });
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0].message },
+        { status: 400 }
+      );
+    }
+
+    const data = parsed.data;
     const updates: Record<string, unknown> = {};
 
     if (data.name !== undefined) updates.name = data.name;
@@ -19,26 +43,26 @@ export async function PUT(
     if (data.brand !== undefined) updates.brand = data.brand;
     if (data.category !== undefined) updates.category = data.category;
     if (data.frameShape !== undefined) updates.frame_shape = data.frameShape;
-    if (data.price !== undefined) updates.price = Number(data.price);
-    if (data.mrp !== undefined) updates.mrp = Number(data.mrp);
-    if (data.stockCount !== undefined) updates.stock_count = Number(data.stockCount);
+    if (data.price !== undefined) updates.price = data.price;
+    if (data.mrp !== undefined) updates.mrp = data.mrp;
+    if (data.stockCount !== undefined) updates.stock_count = data.stockCount;
     if (data.images !== undefined) updates.images = data.images;
     if (data.description !== undefined) updates.description = data.description;
     if (data.features !== undefined) updates.features = data.features;
-    if (data.isNewArrival !== undefined) updates.is_new_arrival = Boolean(data.isNewArrival);
+    if (data.isNewArrival !== undefined) updates.is_new_arrival = data.isNewArrival;
 
     if (data.mrp !== undefined && data.price !== undefined) {
-      const price = Number(data.price);
-      const mrp = Number(data.mrp);
       updates.discount_percent =
-        mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+        data.mrp > data.price
+          ? Math.round(((data.mrp - data.price) / data.mrp) * 100)
+          : 0;
     }
 
     const supabase = createSupabaseAdminClient();
     const { data: updatedProduct, error } = await supabase
       .from('products')
       .update(updates)
-      .eq('id', Number(params.id))
+      .eq('id', productId)
       .select('*')
       .maybeSingle();
 
@@ -58,17 +82,24 @@ export async function PUT(
   }
 }
 
-// Delete a product
 export async function DELETE(
   request: Request,
   { params }: { params: { id: string } }
 ) {
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
+
   try {
+    const productId = Number(params.id);
+    if (!Number.isInteger(productId) || productId <= 0) {
+      return NextResponse.json({ error: 'Invalid product ID' }, { status: 400 });
+    }
+
     const supabase = createSupabaseAdminClient();
     const { data: deletedProduct, error } = await supabase
       .from('products')
       .delete()
-      .eq('id', Number(params.id))
+      .eq('id', productId)
       .select('id')
       .maybeSingle();
 

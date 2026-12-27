@@ -5,17 +5,17 @@ import Image from 'next/image';
 import { Search, Plus, Edit2, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import toast from 'react-hot-toast';
+import type { ProductDTO } from '@/shared/types/database';
 
 export default function AdminProductsPage() {
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<ProductDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  
-  // Modal State
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  
-  // Form State
+  const [submitting, setSubmitting] = useState(false);
+
   const [formData, setFormData] = useState({
     name: '',
     brand: '',
@@ -26,16 +26,22 @@ export default function AdminProductsPage() {
     stockCount: '',
     images: [''],
     description: '',
+    featuresText: '',
+    isNewArrival: false,
   });
 
   const fetchProducts = async (searchQuery = '') => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/products?search=${searchQuery}`);
+      const res = await fetch(
+        `/api/products?search=${encodeURIComponent(searchQuery)}`
+      );
+      if (!res.ok) throw new Error('Failed to load products');
       const data = await res.json();
       if (Array.isArray(data)) setProducts(data);
     } catch (error) {
       console.error(error);
+      toast.error('Failed to fetch products');
     } finally {
       setLoading(false);
     }
@@ -53,13 +59,22 @@ export default function AdminProductsPage() {
   const openAddModal = () => {
     setEditingId(null);
     setFormData({
-      name: '', brand: '', category: 'eyeglasses', frameShape: 'rectangle',
-      price: '', mrp: '', stockCount: '', images: [''], description: '',
+      name: '',
+      brand: '',
+      category: 'eyeglasses',
+      frameShape: 'rectangle',
+      price: '',
+      mrp: '',
+      stockCount: '',
+      images: [''],
+      description: '',
+      featuresText: '',
+      isNewArrival: false,
     });
     setIsModalOpen(true);
   };
 
-  const openEditModal = (product: any) => {
+  const openEditModal = (product: ProductDTO) => {
     setEditingId(product.id);
     setFormData({
       name: product.name,
@@ -71,6 +86,8 @@ export default function AdminProductsPage() {
       stockCount: product.stockCount.toString(),
       images: product.images && product.images.length > 0 ? product.images : [''],
       description: product.description || '',
+      featuresText: (product.features ?? []).join(', '),
+      isNewArrival: Boolean(product.isNewArrival),
     });
     setIsModalOpen(true);
   };
@@ -78,45 +95,56 @@ export default function AdminProductsPage() {
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this product?')) return;
     try {
-      await fetch(`/api/products/${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Delete failed');
+      toast.success('Product deleted');
       fetchProducts(search);
-    } catch (error) {
-      console.error(error);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Failed to delete product');
     }
   };
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Convert strings to numbers where necessary
+    setSubmitting(true);
+
     const payload = {
-      ...formData,
+      name: formData.name,
+      brand: formData.brand || 'Dey Opticals',
+      category: formData.category,
+      frameShape: formData.frameShape,
       price: Number(formData.price),
       mrp: Number(formData.mrp),
       stockCount: Number(formData.stockCount),
-      images: formData.images.filter(img => img && img.trim() !== '') // Safely remove empty/undefined image URLs
+      images: formData.images.filter((img) => img && img.trim() !== ''),
+      description: formData.description,
+      features: formData.featuresText
+        .split(',')
+        .map((f) => f.trim())
+        .filter(Boolean),
+      isNewArrival: formData.isNewArrival,
     };
 
     try {
-      if (editingId) {
-        await fetch(`/api/products/${editingId}`, {
-          method: 'PUT',
+      const res = await fetch(
+        editingId ? `/api/products/${editingId}` : `/api/products`,
+        {
+          method: editingId ? 'PUT' : 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-      } else {
-        await fetch(`/api/products`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-      }
+          body: JSON.stringify(payload),
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to save product');
+
       setIsModalOpen(false);
       fetchProducts(search);
       toast.success(editingId ? 'Product updated' : 'Product created');
-    } catch (error) {
-      console.error(error);
-      toast.error('Failed to save product');
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Failed to save product');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -133,15 +161,17 @@ export default function AdminProductsPage() {
         <form onSubmit={handleSearch} className="flex gap-2">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input 
-              type="text" 
-              placeholder="Search products by name..." 
+            <input
+              type="text"
+              placeholder="Search products by name..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
           </div>
-          <Button type="submit" variant="secondary">Search</Button>
+          <Button type="submit" variant="secondary">
+            Search
+          </Button>
         </form>
       </div>
 
@@ -160,11 +190,15 @@ export default function AdminProductsPage() {
             <tbody className="divide-y">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-gray-500">Loading products...</td>
+                  <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
+                    Loading products...
+                  </td>
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-gray-500">No products found.</td>
+                  <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
+                    No products found.
+                  </td>
                 </tr>
               ) : (
                 products.map((product) => (
@@ -173,9 +207,17 @@ export default function AdminProductsPage() {
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 relative bg-gray-100 rounded border overflow-hidden shrink-0">
                           {product.images && product.images[0] ? (
-                            <Image src={product.images[0]} alt={product.name} fill className="object-cover" />
+                            <Image
+                              src={product.images[0]}
+                              alt={product.name}
+                              fill
+                              sizes="48px"
+                              className="object-cover"
+                            />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">No Img</div>
+                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
+                              No Img
+                            </div>
                           )}
                         </div>
                         <div>
@@ -184,21 +226,45 @@ export default function AdminProductsPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 capitalize">{product.category.replace('-', ' ')}</td>
-                    <td className="px-6 py-4">
-                      <p className="font-semibold">₹{product.price.toLocaleString()}</p>
-                      <p className="text-xs text-gray-500 line-through">₹{product.mrp.toLocaleString()}</p>
+                    <td className="px-6 py-4 capitalize">
+                      {product.category.replace('-', ' ')}
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-semibold ${product.stockCount > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                        {product.stockCount > 0 ? `${product.stockCount} in stock` : 'Out of stock'}
+                      <p className="font-semibold">
+                        ₹{product.price.toLocaleString('en-IN')}
+                      </p>
+                      <p className="text-xs text-gray-500 line-through">
+                        ₹{product.mrp.toLocaleString('en-IN')}
+                      </p>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                          product.stockCount > 0
+                            ? 'bg-green-100 text-green-700'
+                            : 'bg-red-100 text-red-700'
+                        }`}
+                      >
+                        {product.stockCount > 0
+                          ? `${product.stockCount} in stock`
+                          : 'Out of stock'}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <button onClick={() => openEditModal(product)} className="p-2 text-slate-400 hover:text-primary transition-colors">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(product)}
+                        className="p-2 text-slate-400 hover:text-primary transition-colors"
+                        aria-label={`Edit ${product.name}`}
+                      >
                         <Edit2 className="w-4 h-4" />
                       </button>
-                      <button onClick={() => handleDelete(product.id)} className="p-2 text-slate-400 hover:text-red-500 transition-colors">
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(product.id)}
+                        className="p-2 text-slate-400 hover:text-red-500 transition-colors"
+                        aria-label={`Delete ${product.name}`}
+                      >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </td>
@@ -210,92 +276,216 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
-      {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-start justify-center p-4 pt-10 z-50 overflow-y-auto">
           <div className="bg-white rounded-2xl w-full max-w-2xl shadow-xl my-8">
             <div className="flex items-center justify-between p-6 border-b sticky top-0 bg-white rounded-t-2xl z-10">
-              <h2 className="text-xl font-bold font-heading">{editingId ? 'Edit Product' : 'Add New Product'}</h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600">
+              <h2 className="text-xl font-bold font-heading">
+                {editingId ? 'Edit Product' : 'Add New Product'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="text-gray-400 hover:text-gray-600"
+                aria-label="Close modal"
+              >
                 <X className="w-6 h-6" />
               </button>
             </div>
-            
+
             <form onSubmit={handleFormSubmit} className="p-6 space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Product Name *</label>
-                  <input required type="text" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} className="w-full border rounded-lg px-3 py-2" />
+                  <input
+                    required
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full border rounded-lg px-3 py-2"
+                  />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Brand</label>
-                  <input type="text" value={formData.brand} onChange={(e) => setFormData({...formData, brand: e.target.value})} className="w-full border rounded-lg px-3 py-2" />
+                  <label className="text-sm font-medium">Brand *</label>
+                  <input
+                    required
+                    type="text"
+                    value={formData.brand}
+                    onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
+                    className="w-full border rounded-lg px-3 py-2"
+                  />
                 </div>
-                
+
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Category *</label>
-                  <select value={formData.category} onChange={(e) => setFormData({...formData, category: e.target.value})} className="w-full border rounded-lg px-3 py-2 capitalize">
-                    {['eyeglasses', 'sunglasses', 'contact-lenses', 'kids-glasses', 'computer-glasses', 'reading-glasses', 'sports-glasses'].map(c => (
-                      <option key={c} value={c}>{c.replace('-', ' ')}</option>
+                  <select
+                    value={formData.category}
+                    onChange={(e) =>
+                      setFormData({ ...formData, category: e.target.value })
+                    }
+                    className="w-full border rounded-lg px-3 py-2 capitalize"
+                  >
+                    {[
+                      'eyeglasses',
+                      'sunglasses',
+                      'contact-lenses',
+                      'kids-glasses',
+                      'computer-glasses',
+                      'reading-glasses',
+                      'sports-glasses',
+                    ].map((c) => (
+                      <option key={c} value={c}>
+                        {c.replace('-', ' ')}
+                      </option>
                     ))}
                   </select>
                 </div>
-                
+
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Frame Shape *</label>
-                  <select value={formData.frameShape} onChange={(e) => setFormData({...formData, frameShape: e.target.value})} className="w-full border rounded-lg px-3 py-2 capitalize">
-                    {['rectangle', 'cat-eye', 'aviator', 'geometric', 'round', 'clubmaster', 'square'].map(s => (
-                      <option key={s} value={s}>{s.replace('-', ' ')}</option>
+                  <select
+                    value={formData.frameShape}
+                    onChange={(e) =>
+                      setFormData({ ...formData, frameShape: e.target.value })
+                    }
+                    className="w-full border rounded-lg px-3 py-2 capitalize"
+                  >
+                    {[
+                      'rectangle',
+                      'cat-eye',
+                      'aviator',
+                      'geometric',
+                      'round',
+                      'clubmaster',
+                      'square',
+                    ].map((s) => (
+                      <option key={s} value={s}>
+                        {s.replace('-', ' ')}
+                      </option>
                     ))}
                   </select>
                 </div>
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Selling Price (₹) *</label>
-                  <input required type="number" min="0" value={formData.price} onChange={(e) => setFormData({...formData, price: e.target.value})} className="w-full border rounded-lg px-3 py-2" />
+                  <input
+                    required
+                    type="number"
+                    min="0"
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                    className="w-full border rounded-lg px-3 py-2"
+                  />
                 </div>
-                
+
                 <div className="space-y-2">
                   <label className="text-sm font-medium">MRP (₹) *</label>
-                  <input required type="number" min="0" value={formData.mrp} onChange={(e) => setFormData({...formData, mrp: e.target.value})} className="w-full border rounded-lg px-3 py-2" />
+                  <input
+                    required
+                    type="number"
+                    min="0"
+                    value={formData.mrp}
+                    onChange={(e) => setFormData({ ...formData, mrp: e.target.value })}
+                    className="w-full border rounded-lg px-3 py-2"
+                  />
                 </div>
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Stock Count *</label>
-                  <input required type="number" min="0" value={formData.stockCount} onChange={(e) => setFormData({...formData, stockCount: e.target.value})} className="w-full border rounded-lg px-3 py-2" />
+                  <input
+                    required
+                    type="number"
+                    min="0"
+                    value={formData.stockCount}
+                    onChange={(e) =>
+                      setFormData({ ...formData, stockCount: e.target.value })
+                    }
+                    className="w-full border rounded-lg px-3 py-2"
+                  />
                 </div>
-                
+
+                <div className="flex items-center gap-2 pt-6">
+                  <input
+                    id="is-new-arrival"
+                    type="checkbox"
+                    checked={formData.isNewArrival}
+                    onChange={(e) =>
+                      setFormData({ ...formData, isNewArrival: e.target.checked })
+                    }
+                    className="w-4 h-4 rounded border-gray-300"
+                  />
+                  <label htmlFor="is-new-arrival" className="text-sm font-medium">
+                    Mark as New Arrival
+                  </label>
+                </div>
+
                 <div className="space-y-2 md:col-span-2">
-                  <label className="text-sm font-medium">Product Images (At least 1 required, up to 5)</label>
+                  <label className="text-sm font-medium">
+                    Product Images (At least 1 required, up to 5)
+                  </label>
                   <div className="grid grid-cols-1 gap-2">
                     {[0, 1, 2, 3, 4].map((index) => (
-                      <input 
+                      <input
                         key={index}
-                        required={index === 0} 
-                        type="url" 
-                        placeholder={`Image URL ${index + 1}`} 
-                        value={formData.images[index] || ''} 
+                        required={index === 0}
+                        type="url"
+                        placeholder={`Image URL ${index + 1}`}
+                        value={formData.images[index] || ''}
                         onChange={(e) => {
                           const newImages = [...formData.images];
                           newImages[index] = e.target.value;
-                          setFormData({...formData, images: newImages});
-                        }} 
-                        className="w-full border rounded-lg px-3 py-2" 
+                          setFormData({ ...formData, images: newImages });
+                        }}
+                        className="w-full border rounded-lg px-3 py-2"
                       />
                     ))}
                   </div>
-                  <p className="text-xs text-gray-500">Provide direct links to the images (e.g., Unsplash or CDN). The first image will be the primary thumbnail.</p>
+                </div>
+
+                <div className="space-y-2 md:col-span-2">
+                  <label className="text-sm font-medium">
+                    Key Features (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="100% UV Protection, Lightweight Titanium, Includes case"
+                    value={formData.featuresText}
+                    onChange={(e) =>
+                      setFormData({ ...formData, featuresText: e.target.value })
+                    }
+                    className="w-full border rounded-lg px-3 py-2"
+                  />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">Description</label>
-                <textarea rows={4} value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} className="w-full border rounded-lg px-3 py-2 resize-none"></textarea>
+                <label className="text-sm font-medium">Description *</label>
+                <textarea
+                  required
+                  rows={4}
+                  value={formData.description}
+                  onChange={(e) =>
+                    setFormData({ ...formData, description: e.target.value })
+                  }
+                  className="w-full border rounded-lg px-3 py-2 resize-none"
+                />
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t">
-                <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-                <Button type="submit">{editingId ? 'Save Changes' : 'Create Product'}</Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsModalOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={submitting}>
+                  {submitting
+                    ? 'Saving...'
+                    : editingId
+                    ? 'Save Changes'
+                    : 'Create Product'}
+                </Button>
               </div>
             </form>
           </div>

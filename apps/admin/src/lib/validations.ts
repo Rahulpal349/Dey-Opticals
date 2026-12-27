@@ -1,27 +1,59 @@
 import { z } from 'zod';
 
-export const loginSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(1, "Password is required"),
+export const adminLoginSchema = z.object({
+  email: z.string().email('Invalid email address'),
+  password: z.string().min(1, 'Password is required'),
 });
 
-export const signupSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Invalid email address"),
-  phone: z.string().regex(/^\d{10}$/, "Phone must be a valid 10-digit number"),
-  password: z.string().min(8, "Password must be at least 8 characters long"),
+export const adminProductSchema = z.object({
+  name: z.string().min(2, 'Product name is required'),
+  slug: z.string().optional(),
+  brand: z.string().min(1, 'Brand is required').default('Dey Opticals'),
+  category: z.enum([
+    'eyeglasses',
+    'sunglasses',
+    'contact-lenses',
+    'kids-glasses',
+    'computer-glasses',
+    'reading-glasses',
+    'sports-glasses',
+  ]),
+  frameShape: z.enum([
+    'rectangle',
+    'cat-eye',
+    'aviator',
+    'geometric',
+    'round',
+    'clubmaster',
+    'square',
+  ]),
+  price: z.number().min(0, 'Price must be 0 or greater'),
+  mrp: z.number().min(0, 'MRP must be 0 or greater'),
+  stockCount: z.number().int().min(0, 'Stock count cannot be negative'),
+  images: z.array(z.string().url('Each image must be a valid URL')).min(1, 'At least 1 image is required'),
+  description: z.string().min(1, 'Description is required'),
+  features: z.array(z.string()).default([]),
+  isNewArrival: z.boolean().default(false),
 });
 
-export const contactSchema = z.object({
-  name: z.string().min(2, "Name is required"),
-  email: z.string().email("Invalid email address"),
-  message: z.string().min(10, "Message must be at least 10 characters"),
+export const adminProductUpdateSchema = adminProductSchema.partial();
+
+export const adminOrderStatusSchema = z.object({
+  orderStatus: z.enum([
+    'pending',
+    'confirmed',
+    'shipped',
+    'delivered',
+    'cancelled',
+  ]),
 });
 
-export const bookingSchema = z.object({
-  name: z.string().min(2, "Name is required"),
-  phone: z.string().regex(/^\d{10}$/, "Phone must be a valid 10-digit number"),
-  address: z.string().min(10, "Full address is required"),
-  date: z.string(),
-  timeSlot: z.enum(['Morning', 'Afternoon', 'Evening']),
+export const adminBookingUpdateSchema = z.object({
+  id: z.union([z.string().min(1), z.number().int().positive()]),
+  status: z.enum(['pending', 'confirmed', 'completed', 'cancelled']),
+});
+
+export const adminMessageUpdateSchema = z.object({
+  id: z.union([z.string().min(1), z.number().int().positive()]),
+  isRead: z.boolean(),
 });

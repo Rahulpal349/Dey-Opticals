@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { MapPin, Phone, Mail, Clock } from 'lucide-react';
+import { MapPin, Phone, Clock } from 'lucide-react';
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
@@ -28,8 +28,8 @@ export default function ContactPage() {
       
       setSuccess(true);
       setFormData({ name: '', email: '', message: '' });
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to send message');
     } finally {
       setLoading(false);
     }
@@ -43,7 +43,7 @@ export default function ContactPage() {
     <div className="container mx-auto px-4 py-16 min-h-[70vh]">
       <h1 className="text-4xl font-bold font-heading mb-4 text-center text-primary">Contact Us</h1>
       <p className="text-gray-600 text-center mb-12 max-w-xl mx-auto">
-        Have a question about our products, need help with your prescription, or want to give feedback? We're here to help!
+        Have a question about our products, need help with your prescription, or want to give feedback? We&apos;re here to help!
       </p>
 
       <div className="flex flex-col lg:flex-row gap-12 max-w-6xl mx-auto">

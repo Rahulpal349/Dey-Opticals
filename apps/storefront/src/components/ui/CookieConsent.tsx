@@ -14,8 +14,8 @@ export const CookieConsent = () => {
     }
   }, []);
 
-  const handleAccept = () => {
-    localStorage.setItem('cookie_consent_given', 'true');
+  const handleChoice = (choice: 'accepted' | 'declined') => {
+    localStorage.setItem('cookie_consent_given', choice);
     setIsVisible(false);
   };
 
@@ -32,10 +32,10 @@ export const CookieConsent = () => {
           .
         </div>
         <div className="flex gap-2.5 shrink-0 w-full md:w-auto justify-end">
-          <Button size="sm" variant="outline" onClick={() => setIsVisible(false)}>
+          <Button size="sm" variant="outline" onClick={() => handleChoice('declined')}>
             Decline
           </Button>
-          <Button size="sm" onClick={handleAccept}>
+          <Button size="sm" onClick={() => handleChoice('accepted')}>
             Accept
           </Button>
         </div>

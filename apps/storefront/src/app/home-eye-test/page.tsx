@@ -33,8 +33,8 @@ export default function HomeEyeTestPage() {
       if (!res.ok) throw new Error(data.error || 'Failed to book appointment');
       
       setSuccess(true);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to book appointment');
     } finally {
       setLoading(false);
     }

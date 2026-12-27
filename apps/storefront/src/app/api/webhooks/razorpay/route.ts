@@ -4,6 +4,13 @@ import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
 
+function timingSafeHexEquals(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 export async function POST(request: Request) {
   try {
     const rawBody = await request.text();
@@ -22,7 +29,7 @@ export async function POST(request: Request) {
       .update(rawBody)
       .digest('hex');
 
-    if (expectedSignature !== signature) {
+    if (!timingSafeHexEquals(expectedSignature, signature)) {
       return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
     }
 

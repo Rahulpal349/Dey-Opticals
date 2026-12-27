@@ -1,11 +1,16 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
+import { requireAdmin } from '@/lib/auth';
+import { adminBookingUpdateSchema } from '@/lib/validations';
 import { mapBooking } from '@/shared/lib/mappers';
 import type { BookingRow } from '@/shared/types/database';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
+
   try {
     const supabase = createSupabaseAdminClient();
     const { data, error } = await supabase
@@ -25,12 +30,15 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  try {
-    const { id, status } = await request.json();
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
 
-    if (!id || !status) {
+  try {
+    const raw = await request.json();
+    const parsed = adminBookingUpdateSchema.safeParse(raw);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: 'id and status are required' },
+        { error: parsed.error.issues[0].message },
         { status: 400 }
       );
     }
@@ -38,8 +46,8 @@ export async function PUT(request: Request) {
     const supabase = createSupabaseAdminClient();
     const { data: updatedBooking, error } = await supabase
       .from('bookings')
-      .update({ status })
-      .eq('id', Number(id))
+      .update({ status: parsed.data.status })
+      .eq('id', Number(parsed.data.id))
       .select('*')
       .maybeSingle();
 

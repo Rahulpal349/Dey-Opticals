@@ -27,7 +27,10 @@ export const viewport: Viewport = {
   themeColor: '#121a2f',
 };
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://deyopticals.com';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: 'Dey Opticals | Buy Premium Eyewear & Sunglasses in Kolkata, India',
   description:
     "Shop for the best premium eyeglasses, sunglasses, and contact lenses in India. Try it You'll like it. Get a free Home Eye Test today.",
@@ -39,15 +42,18 @@ export const metadata: Metadata = {
     'home eye test',
     'Dey Opticals',
   ],
+  alternates: {
+    canonical: '/',
+  },
   openGraph: {
     title: "Dey Opticals | Try it You'll like it",
     description:
       'Premium eyewear, sunglasses, and contact lenses in India. Get a free Home Eye Test today.',
-    url: 'https://deyopticals.com',
+    url: siteUrl,
     siteName: 'Dey Opticals',
     images: [
       {
-        url: '/og-image.jpg',
+        url: '/banner1.jpg',
         width: 1200,
         height: 630,
         alt: 'Dey Opticals Banner',
@@ -55,6 +61,13 @@ export const metadata: Metadata = {
     ],
     locale: 'en_IN',
     type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Dey Opticals | Premium Eyewear & Sunglasses',
+    description:
+      'Shop eyeglasses, sunglasses, and contact lenses with Home Eye Test support.',
+    images: ['/banner1.jpg'],
   },
 };
 

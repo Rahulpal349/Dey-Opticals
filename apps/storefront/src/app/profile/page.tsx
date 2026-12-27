@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/store/useStore';
 import { Button } from '@/components/ui/Button';
-import { User as UserIcon, MapPin, Package, Heart, LogOut } from 'lucide-react';
+import { User as UserIcon, MapPin, Package, Heart, LogOut, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 
@@ -15,6 +15,16 @@ export default function ProfilePage() {
   const [mounted, setMounted] = useState(false);
   const [phone, setPhone] = useState('');
   const [saving, setSaving] = useState(false);
+  const [showAddressForm, setShowAddressForm] = useState(false);
+  const [savingAddress, setSavingAddress] = useState(false);
+  const [newAddress, setNewAddress] = useState({
+    name: '',
+    phone: '',
+    address: '',
+    city: '',
+    state: '',
+    pincode: '',
+  });
 
   useEffect(() => {
     setMounted(true);
@@ -65,6 +75,48 @@ export default function ProfilePage() {
       toast.error(message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleAddAddress = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingAddress(true);
+    try {
+      const res = await fetch('/api/addresses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newAddress),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to save address');
+      setUser({
+        ...user,
+        addresses: [data.address, ...(user.addresses ?? [])],
+      });
+      setNewAddress({ name: '', phone: '', address: '', city: '', state: '', pincode: '' });
+      setShowAddressForm(false);
+      toast.success('Address saved');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save address');
+    } finally {
+      setSavingAddress(false);
+    }
+  };
+
+  const handleDeleteAddress = async (addressId: string) => {
+    try {
+      const res = await fetch(`/api/addresses?id=${encodeURIComponent(addressId)}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to delete address');
+      setUser({
+        ...user,
+        addresses: (user.addresses ?? []).filter((a) => a.id !== addressId),
+      });
+      toast.success('Address removed');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to remove address');
     }
   };
 
@@ -201,20 +253,98 @@ export default function ProfilePage() {
 
             {activeTab === 'addresses' && (
               <div>
-                <div className="flex justify-between items-center mb-5">
+                <div className="flex justify-between items-center mb-5 gap-3">
                   <h3 className="text-xl sm:text-2xl font-bold font-heading text-primary">
                     Saved Addresses
                   </h3>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowAddressForm((prev) => !prev)}
+                    className="gap-1.5"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {showAddressForm ? 'Cancel' : 'Add New'}
+                  </Button>
                 </div>
+
+                {showAddressForm && (
+                  <form
+                    onSubmit={handleAddAddress}
+                    className="bg-white/80 border border-white rounded-2xl p-4 sm:p-5 mb-6 grid grid-cols-1 sm:grid-cols-2 gap-3"
+                  >
+                    <input
+                      required
+                      type="text"
+                      placeholder="Full Name"
+                      value={newAddress.name}
+                      onChange={(e) => setNewAddress({ ...newAddress, name: e.target.value })}
+                      className="border rounded-xl px-3 py-2 text-sm bg-white"
+                    />
+                    <input
+                      required
+                      type="tel"
+                      maxLength={10}
+                      placeholder="10-digit Phone"
+                      value={newAddress.phone}
+                      onChange={(e) => setNewAddress({ ...newAddress, phone: e.target.value })}
+                      className="border rounded-xl px-3 py-2 text-sm bg-white"
+                    />
+                    <input
+                      required
+                      type="text"
+                      placeholder="Street Address"
+                      value={newAddress.address}
+                      onChange={(e) => setNewAddress({ ...newAddress, address: e.target.value })}
+                      className="border rounded-xl px-3 py-2 text-sm bg-white sm:col-span-2"
+                    />
+                    <input
+                      required
+                      type="text"
+                      placeholder="City"
+                      value={newAddress.city}
+                      onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
+                      className="border rounded-xl px-3 py-2 text-sm bg-white"
+                    />
+                    <input
+                      required
+                      type="text"
+                      placeholder="State"
+                      value={newAddress.state}
+                      onChange={(e) => setNewAddress({ ...newAddress, state: e.target.value })}
+                      className="border rounded-xl px-3 py-2 text-sm bg-white"
+                    />
+                    <input
+                      required
+                      type="text"
+                      maxLength={6}
+                      placeholder="6-digit Pincode"
+                      value={newAddress.pincode}
+                      onChange={(e) => setNewAddress({ ...newAddress, pincode: e.target.value })}
+                      className="border rounded-xl px-3 py-2 text-sm bg-white"
+                    />
+                    <Button type="submit" disabled={savingAddress} className="rounded-xl">
+                      {savingAddress ? 'Saving...' : 'Save Address'}
+                    </Button>
+                  </form>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {user.addresses && user.addresses.length > 0 ? (
                     user.addresses.map((addr) => (
                       <div
                         key={addr.id}
-                        className="bg-white/75 border border-white rounded-2xl p-4 space-y-1 text-sm"
+                        className="bg-white/75 border border-white rounded-2xl p-4 space-y-1 text-sm relative"
                       >
-                        <p className="font-semibold text-gray-900">{addr.name}</p>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAddress(addr.id)}
+                          className="absolute top-3 right-3 p-1.5 text-gray-400 hover:text-red-500 transition-colors"
+                          aria-label="Delete address"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                        <p className="font-semibold text-gray-900 pr-7">{addr.name}</p>
                         <p className="text-gray-600">{addr.address}</p>
                         <p className="text-gray-600">
                           {addr.city}, {addr.state} {addr.pincode}
@@ -223,7 +353,7 @@ export default function ProfilePage() {
                       </div>
                     ))
                   ) : (
-                    <div className="border border-dashed border-gray-300 rounded-2xl p-8 flex flex-col items-center justify-center text-center text-gray-500 bg-white/40">
+                    <div className="border border-dashed border-gray-300 rounded-2xl p-8 flex flex-col items-center justify-center text-center text-gray-500 bg-white/40 sm:col-span-2">
                       <MapPin className="w-8 h-8 mb-2 opacity-50" />
                       <p className="font-medium text-sm">No saved addresses yet</p>
                     </div>

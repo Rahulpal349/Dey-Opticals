@@ -81,7 +81,9 @@ function LoginForm() {
           <div className="space-y-1">
             <label className="text-sm font-medium flex justify-between">
               Password
-              <span className="text-primary hover:underline cursor-pointer">Forgot?</span>
+              <Link href="/forgot-password" className="text-primary hover:underline">
+                Forgot?
+              </Link>
             </label>
             <input
               required

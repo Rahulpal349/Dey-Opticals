@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProductCard } from '@/components/ui/ProductCard';
 import { HomeSearchBar, HomeHeroCarousel } from '@/components/home/HomeHeroCarousel';
+import { NewsletterForm } from '@/components/home/NewsletterForm';
 import { createPublicClient } from '@/lib/supabase/public';
 import { mapProduct } from '@/shared/lib/mappers';
 import type { ProductDTO, ProductRow } from '@/shared/types/database';
@@ -231,8 +232,31 @@ export default async function Home() {
     );
   };
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://deyopticals.com';
+  const storeJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Optician',
+    name: 'Dey Opticals',
+    url: siteUrl,
+    telephone: '+91-7551808245',
+    image: `${siteUrl}/banner1.jpg`,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Stall No-15, Near Beliatore Gram Panchayat, Beliatore',
+      addressLocality: 'Barjora',
+      addressRegion: 'WB',
+      postalCode: '722203',
+      addressCountry: 'IN',
+    },
+    openingHours: 'Mo-Sa 08:30-20:00',
+  };
+
   return (
     <div className="flex flex-col min-h-screen animate-fade-in">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }}
+      />
       {/* 2. Search Bar with Search Icon */}
       <HomeSearchBar />
 
@@ -549,17 +573,7 @@ export default async function Home() {
             <p className="text-xs sm:text-sm text-gray-600 mb-4">
               Get 10% off your first order and honest updates on new eyewear arrivals.
             </p>
-            <form className="flex flex-col sm:flex-row gap-2.5">
-              <input
-                type="email"
-                placeholder="Enter your email address"
-                required
-                className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
-              />
-              <Button type="button" size="md" className="rounded-xl whitespace-nowrap font-semibold">
-                Get 10% Off
-              </Button>
-            </form>
+            <NewsletterForm />
           </div>
         </div>
       </section>

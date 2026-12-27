@@ -1,12 +1,16 @@
 import { NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
+import { requireAdmin } from '@/lib/auth';
+import { adminProductSchema } from '@/lib/validations';
 import { mapProduct } from '@/shared/lib/mappers';
 import type { ProductRow } from '@/shared/types/database';
 
 export const dynamic = 'force-dynamic';
 
-// Fetch all products (admin view)
 export async function GET(request: Request) {
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
+
   try {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('search') || '';
@@ -33,26 +37,38 @@ export async function GET(request: Request) {
   }
 }
 
-// Create a new product
 export async function POST(request: Request) {
-  try {
-    const data = await request.json();
+  const { errorResponse } = await requireAdmin();
+  if (errorResponse) return errorResponse;
 
-    if (!data.name || !data.price || !data.mrp || !data.category) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+  try {
+    const raw = await request.json();
+    const parsed = adminProductSchema.safeParse({
+      ...raw,
+      price: Number(raw.price),
+      mrp: Number(raw.mrp),
+      stockCount: Number(raw.stockCount),
+    });
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0].message },
+        { status: 400 }
+      );
     }
 
+    const data = parsed.data;
     const slug =
-      data.slug ||
+      data.slug?.trim() ||
       data.name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)+/g, '');
 
-    const price = Number(data.price);
-    const mrp = Number(data.mrp);
     const discountPercent =
-      mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+      data.mrp > data.price
+        ? Math.round(((data.mrp - data.price) / data.mrp) * 100)
+        : 0;
 
     const supabase = createSupabaseAdminClient();
     const { data: newProduct, error } = await supabase
@@ -60,17 +76,17 @@ export async function POST(request: Request) {
       .insert({
         name: data.name,
         slug,
-        brand: data.brand || 'Dey Opticals',
+        brand: data.brand,
         category: data.category,
-        frame_shape: data.frameShape || 'rectangle',
-        price,
-        mrp,
+        frame_shape: data.frameShape,
+        price: data.price,
+        mrp: data.mrp,
         discount_percent: discountPercent,
-        stock_count: Number(data.stockCount ?? 0),
-        images: Array.isArray(data.images) ? data.images : [],
-        description: data.description || '',
-        features: Array.isArray(data.features) ? data.features : [],
-        is_new_arrival: Boolean(data.isNewArrival ?? false),
+        stock_count: data.stockCount,
+        images: data.images,
+        description: data.description,
+        features: data.features,
+        is_new_arrival: data.isNewArrival,
       })
       .select('*')
       .single();
