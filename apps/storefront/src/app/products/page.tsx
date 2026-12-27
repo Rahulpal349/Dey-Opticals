@@ -208,9 +208,9 @@ function ProductsCatalog() {
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {products.map(product => (
-                  <div key={product._id} onClick={() => router.push(`/products/${product.slug}`)} className="cursor-pointer group">
+                  <div key={product.id} onClick={() => router.push(`/products/${product.slug}`)} className="cursor-pointer group">
                     <ProductCard
-                      id={product._id}
+                      id={product.id}
                       brand={product.brand}
                       name={product.name}
                       price={product.price}

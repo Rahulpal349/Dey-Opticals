@@ -26,7 +26,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
     setMounted(true);
   }, []);
 
-  const isWishlisted = mounted && product ? isInWishlist(product._id) : false;
+  const isWishlisted = mounted && product ? isInWishlist(product.id) : false;
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -69,7 +69,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
 
   const handleAddToCart = () => {
     addToCart({
-      id: product._id,
+      id: product.id,
       name: product.name,
       price: product.price,
       image: product.images[0],
@@ -81,11 +81,11 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
 
   const toggleWishlist = () => {
     if (isWishlisted) {
-      removeFromWishlist(product._id);
+      removeFromWishlist(product.id);
       toast.success('Removed from wishlist');
     } else {
       addToWishlist({
-        id: product._id,
+        id: product.id,
         name: product.name,
         price: product.price,
         image: product.images[0],
@@ -230,9 +230,9 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
           <h2 className="text-2xl font-bold font-heading mb-8">You May Also Like</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {related.map(rel => (
-              <div key={rel._id} onClick={() => router.push(`/products/${rel.slug}`)} className="cursor-pointer group">
+              <div key={rel.id} onClick={() => router.push(`/products/${rel.slug}`)} className="cursor-pointer group">
                 <ProductCard
-                  id={rel._id}
+                  id={rel.id}
                   brand={rel.brand}
                   name={rel.name}
                   price={rel.price}

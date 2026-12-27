@@ -19,8 +19,7 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "@/models/*": ["../../packages/shared/src/models/*"],
-      "@/lib/mongodb": ["../../packages/shared/src/lib/mongodb"]
+      "@/shared/*": ["../../packages/shared/src/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

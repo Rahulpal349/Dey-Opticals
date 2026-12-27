@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import connectToDatabase from '@/lib/mongodb';
-import Product from '@/models/Product';
+import { createPublicClient } from '@/lib/supabase/public';
+import { mapProduct } from '@/shared/lib/mappers';
+import type { ProductRow } from '@/shared/types/database';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,24 +10,35 @@ export async function GET(
   { params }: { params: { slug: string } }
 ) {
   try {
-    await connectToDatabase();
-    
-    const slug = params.slug;
-    const product = await Product.findOne({ slug });
+    const supabase = createPublicClient();
+    const { data: product, error } = await supabase
+      .from('products')
+      .select('*')
+      .eq('slug', params.slug)
+      .maybeSingle();
+
+    if (error) {
+      throw error;
+    }
 
     if (!product) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    // Find related products (same category, excluding current)
-    const relatedProducts = await Product.find({ 
-      category: product.category,
-      _id: { $ne: product._id }
-    }).limit(4);
+    const { data: related, error: relatedError } = await supabase
+      .from('products')
+      .select('*')
+      .eq('category', product.category)
+      .neq('id', product.id)
+      .limit(4);
+
+    if (relatedError) {
+      throw relatedError;
+    }
 
     return NextResponse.json({
-      product,
-      relatedProducts
+      product: mapProduct(product as ProductRow),
+      relatedProducts: ((related as ProductRow[] | null) ?? []).map(mapProduct),
     });
   } catch (error) {
     console.error('Error fetching product by slug:', error);

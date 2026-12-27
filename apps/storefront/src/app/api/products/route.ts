@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
-import connectToDatabase from '@/lib/mongodb';
-import Product from '@/models/Product';
+import { createPublicClient } from '@/lib/supabase/public';
+import { mapProduct } from '@/shared/lib/mappers';
+import type { ProductRow } from '@/shared/types/database';
 
 export const dynamic = 'force-dynamic';
+
 export async function GET(request: Request) {
   try {
-    await connectToDatabase();
-    
+    const supabase = createPublicClient();
     const { searchParams } = new URL(request.url);
     const category = searchParams.get('category');
     const shape = searchParams.get('shape');
@@ -14,56 +15,59 @@ export async function GET(request: Request) {
     const search = searchParams.get('search');
     const sort = searchParams.get('sort');
 
-    // Build query
-    const query: any = {};
-    
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
+    const limit = Math.max(1, parseInt(searchParams.get('limit') || '12', 10) || 12);
+    const from = (page - 1) * limit;
+    const to = from + limit - 1;
+
+    let query = supabase
+      .from('products')
+      .select('*', { count: 'exact' });
+
     if (category) {
-      // Allow multiple categories comma separated
-      const categories = category.split(',');
-      query.category = { $in: categories };
+      const categories = category.split(',').filter(Boolean);
+      if (categories.length > 0) {
+        query = query.in('category', categories);
+      }
     }
-    
+
     if (shape) {
-      const shapes = shape.split(',');
-      query.frameShape = { $in: shapes };
+      const shapes = shape.split(',').filter(Boolean);
+      if (shapes.length > 0) {
+        query = query.in('frame_shape', shapes);
+      }
     }
-    
+
     if (offer === 'true') {
-      query.discountPercent = { $gt: 0 };
+      query = query.gt('discount_percent', 0);
     }
-    
+
     if (search) {
-      query.name = { $regex: search, $options: 'i' };
+      query = query.ilike('name', `%${search}%`);
     }
 
-    // Build sort
-    let sortObj: any = {};
     if (sort === 'price_asc') {
-      sortObj.price = 1;
+      query = query.order('price', { ascending: true });
     } else if (sort === 'price_desc') {
-      sortObj.price = -1;
-    } else if (sort === 'newest') {
-      sortObj.createdAt = -1;
+      query = query.order('price', { ascending: false });
     } else {
-      sortObj.createdAt = -1; // Default
+      query = query.order('created_at', { ascending: false });
     }
 
-    const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = parseInt(searchParams.get('limit') || '12', 10);
-    const skip = (page - 1) * limit;
+    const { data, count, error } = await query.range(from, to);
 
-    const products = await Product.find(query)
-      .sort(sortObj)
-      .skip(skip)
-      .limit(limit);
+    if (error) {
+      throw error;
+    }
 
-    const total = await Product.countDocuments(query);
+    const total = count ?? 0;
+    const products = ((data as ProductRow[] | null) ?? []).map(mapProduct);
 
     return NextResponse.json({
       products,
       total,
       page,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     });
   } catch (error) {
     console.error('Error fetching products:', error);

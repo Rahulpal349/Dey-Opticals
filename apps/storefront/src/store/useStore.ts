@@ -18,11 +18,23 @@ export interface WishlistItem {
   slug: string;
 }
 
+export interface UserAddress {
+  id: string;
+  name: string;
+  phone: string;
+  address: string;
+  city: string;
+  state: string;
+  pincode: string;
+}
+
 export interface User {
-  _id: string;
+  id: string;
   name: string;
   email: string;
   phone?: string;
+  role?: 'customer' | 'admin';
+  addresses?: UserAddress[];
 }
 
 interface AppState {
@@ -46,33 +58,42 @@ export const useStore = create<AppState>()(
       wishlist: [],
       user: null,
       setUser: (user) => set({ user }),
-      addToCart: (item) => set((state) => {
-        const existing = state.cart.find(i => i.id === item.id);
-        if (existing) {
-          return {
-            cart: state.cart.map(i => i.id === item.id ? { ...i, quantity: i.quantity + item.quantity } : i)
-          };
-        }
-        return { cart: [...state.cart, item] };
-      }),
-      removeFromCart: (id) => set((state) => ({
-        cart: state.cart.filter(i => i.id !== id)
-      })),
-      updateQuantity: (id, quantity) => set((state) => ({
-        cart: state.cart.map(i => i.id === id ? { ...i, quantity } : i)
-      })),
+      addToCart: (item) =>
+        set((state) => {
+          const existing = state.cart.find((i) => i.id === item.id);
+          if (existing) {
+            return {
+              cart: state.cart.map((i) =>
+                i.id === item.id
+                  ? { ...i, quantity: i.quantity + item.quantity }
+                  : i
+              ),
+            };
+          }
+          return { cart: [...state.cart, item] };
+        }),
+      removeFromCart: (id) =>
+        set((state) => ({
+          cart: state.cart.filter((i) => i.id !== id),
+        })),
+      updateQuantity: (id, quantity) =>
+        set((state) => ({
+          cart: state.cart.map((i) => (i.id === id ? { ...i, quantity } : i)),
+        })),
       clearCart: () => set({ cart: [] }),
-      
-      addToWishlist: (item) => set((state) => {
-        if (state.wishlist.find(i => i.id === item.id)) return state;
-        return { wishlist: [...state.wishlist, item] };
-      }),
-      removeFromWishlist: (id) => set((state) => ({
-        wishlist: state.wishlist.filter(i => i.id !== id)
-      })),
+
+      addToWishlist: (item) =>
+        set((state) => {
+          if (state.wishlist.find((i) => i.id === item.id)) return state;
+          return { wishlist: [...state.wishlist, item] };
+        }),
+      removeFromWishlist: (id) =>
+        set((state) => ({
+          wishlist: state.wishlist.filter((i) => i.id !== id),
+        })),
       isInWishlist: (id) => {
-        return get().wishlist.some(i => i.id === id);
-      }
+        return get().wishlist.some((i) => i.id === id);
+      },
     }),
     {
       name: 'dey-opticals-storage',

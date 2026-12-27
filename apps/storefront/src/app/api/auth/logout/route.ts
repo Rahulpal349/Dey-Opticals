@@ -1,15 +1,15 @@
 import { NextResponse } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
+
+export const dynamic = 'force-dynamic';
 
 export async function POST() {
-  const response = NextResponse.json({ success: true, message: 'Logged out successfully' });
-  
-  response.cookies.set('token', '', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    expires: new Date(0),
-    path: '/'
-  });
-
-  return response;
+  try {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    return NextResponse.json({ success: true, message: 'Logged out successfully' });
+  } catch (error) {
+    console.error('Logout error:', error);
+    return NextResponse.json({ error: 'Failed to logout' }, { status: 500 });
+  }
 }

@@ -1,264 +1,284 @@
 import { loadEnvConfig } from '@next/env';
-import mongoose from 'mongoose';
+import { createClient } from '@supabase/supabase-js';
 
 // Load environment variables from .env.local
-const projectDir = process.cwd();
-loadEnvConfig(projectDir);
+loadEnvConfig(process.cwd());
 
-const MONGODB_URI = process.env.MONGODB_URI;
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const serviceRoleKey =
+  process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-if (!MONGODB_URI) {
-  console.error('Please define the MONGODB_URI environment variable inside .env.local');
+if (!supabaseUrl || !serviceRoleKey) {
+  console.error(
+    'Please define NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY) inside .env.local'
+  );
   process.exit(1);
 }
 
-// Minimal Product Schema for seeding
-const ProductSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  slug: { type: String, required: true, unique: true },
-  brand: { type: String, required: true },
-  category: { type: String, required: true },
-  frameShape: { type: String, required: true },
-  price: { type: Number, required: true },
-  mrp: { type: Number, required: true },
-  discountPercent: { type: Number, default: 0 },
-  stockCount: { type: Number, required: true, default: 0 },
-  images: { type: [String], required: true },
-  description: { type: String, required: true },
-  features: { type: [String], required: true },
-  isNewArrival: { type: Boolean, default: false },
-  createdAt: { type: Date, default: Date.now }
+const supabase = createClient(supabaseUrl, serviceRoleKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
 });
-
-const Product = mongoose.models.Product || mongoose.model('Product', ProductSchema);
 
 const seedProducts = [
   {
-    name: "Classic Aviator Gold",
-    slug: "classic-aviator-gold",
-    brand: "Ray-Ban",
-    category: "sunglasses",
-    frameShape: "aviator",
+    name: 'Classic Aviator Gold',
+    slug: 'classic-aviator-gold',
+    brand: 'Ray-Ban',
+    category: 'sunglasses',
+    frame_shape: 'aviator',
     price: 8500,
     mrp: 10500,
-    stockCount: 15,
+    stock_count: 15,
     images: [
-      "https://placehold.co/800x600?text=Aviator+Gold+Front",
-      "https://placehold.co/800x600?text=Aviator+Gold+Side",
-      "https://placehold.co/800x600?text=Aviator+Gold+Model"
+      'https://placehold.co/800x600?text=Aviator+Gold+Front',
+      'https://placehold.co/800x600?text=Aviator+Gold+Side',
+      'https://placehold.co/800x600?text=Aviator+Gold+Model',
     ],
-    description: "The timeless Ray-Ban Aviator Classic sunglasses originally designed for U.S. aviators in 1937. Currently one of the most iconic sunglass models in the world.",
-    features: ["100% UV Protection", "Metal Frame", "Adjustable nose pads", "Includes premium case"],
-    isNewArrival: true,
+    description:
+      'The timeless Ray-Ban Aviator Classic sunglasses originally designed for U.S. aviators in 1937. Currently one of the most iconic sunglass models in the world.',
+    features: [
+      '100% UV Protection',
+      'Metal Frame',
+      'Adjustable nose pads',
+      'Includes premium case',
+    ],
+    is_new_arrival: true,
   },
   {
-    name: "Retro Wayfarer Classic",
-    slug: "retro-wayfarer-classic",
-    brand: "Ray-Ban",
-    category: "sunglasses",
-    frameShape: "square",
+    name: 'Retro Wayfarer Classic',
+    slug: 'retro-wayfarer-classic',
+    brand: 'Ray-Ban',
+    category: 'sunglasses',
+    frame_shape: 'square',
     price: 6500,
     mrp: 8000,
-    stockCount: 22,
+    stock_count: 22,
     images: [
-      "https://placehold.co/800x600?text=Wayfarer+Black",
-      "https://placehold.co/800x600?text=Wayfarer+Black+Side"
+      'https://placehold.co/800x600?text=Wayfarer+Black',
+      'https://placehold.co/800x600?text=Wayfarer+Black+Side',
     ],
-    description: "The Original Wayfarer Classic is the most recognizable style in the history of sunglasses.",
-    features: ["Polarized Lenses", "Acetate Frame", "Durable build"],
-    isNewArrival: false,
+    description:
+      'The Original Wayfarer Classic is the most recognizable style in the history of sunglasses.',
+    features: ['Polarized Lenses', 'Acetate Frame', 'Durable build'],
+    is_new_arrival: false,
   },
   {
-    name: "Titanium Rimless Elegance",
-    slug: "titanium-rimless-elegance",
-    brand: "Dey Premium",
-    category: "eyeglasses",
-    frameShape: "rectangle",
+    name: 'Titanium Rimless Elegance',
+    slug: 'titanium-rimless-elegance',
+    brand: 'Dey Premium',
+    category: 'eyeglasses',
+    frame_shape: 'rectangle',
     price: 3499,
     mrp: 5000,
-    stockCount: 8,
+    stock_count: 8,
     images: [
-      "https://placehold.co/800x600?text=Titanium+Rimless+1",
-      "https://placehold.co/800x600?text=Titanium+Rimless+2"
+      'https://placehold.co/800x600?text=Titanium+Rimless+1',
+      'https://placehold.co/800x600?text=Titanium+Rimless+2',
     ],
-    description: "Ultra-lightweight rimless glasses made from aerospace-grade titanium. Perfect for professionals looking for a minimalist aesthetic.",
-    features: ["Lightweight Titanium", "Hypoallergenic", "Flexible temples", "Anti-reflective coating compatible"],
-    isNewArrival: true,
+    description:
+      'Ultra-lightweight rimless glasses made from aerospace-grade titanium. Perfect for professionals looking for a minimalist aesthetic.',
+    features: [
+      'Lightweight Titanium',
+      'Hypoallergenic',
+      'Flexible temples',
+      'Anti-reflective coating compatible',
+    ],
+    is_new_arrival: true,
   },
   {
-    name: "Blue Block Pro Mac",
-    slug: "blue-block-pro-mac",
-    brand: "Dey Basics",
-    category: "computer-glasses",
-    frameShape: "round",
+    name: 'Blue Block Pro Mac',
+    slug: 'blue-block-pro-mac',
+    brand: 'Dey Basics',
+    category: 'computer-glasses',
+    frame_shape: 'round',
     price: 1499,
     mrp: 2999,
-    stockCount: 50,
+    stock_count: 50,
     images: [
-      "https://placehold.co/800x600?text=Blue+Block+Round",
-      "https://placehold.co/800x600?text=Blue+Block+Model"
+      'https://placehold.co/800x600?text=Blue+Block+Round',
+      'https://placehold.co/800x600?text=Blue+Block+Model',
     ],
-    description: "Protect your eyes from digital strain with our premium Blue Block lenses. Features a stylish round frame.",
-    features: ["Blue Light Filtering", "TR90 Flexible Frame", "Reduces eye strain", "Zero power lenses"],
-    isNewArrival: false,
+    description:
+      'Protect your eyes from digital strain with our premium Blue Block lenses. Features a stylish round frame.',
+    features: [
+      'Blue Light Filtering',
+      'TR90 Flexible Frame',
+      'Reduces eye strain',
+      'Zero power lenses',
+    ],
+    is_new_arrival: false,
   },
   {
-    name: "Cat Eye Diva",
-    slug: "cat-eye-diva",
-    brand: "Vogue",
-    category: "eyeglasses",
-    frameShape: "cat-eye",
+    name: 'Cat Eye Diva',
+    slug: 'cat-eye-diva',
+    brand: 'Vogue',
+    category: 'eyeglasses',
+    frame_shape: 'cat-eye',
     price: 4290,
     mrp: 4290,
-    stockCount: 12,
+    stock_count: 12,
     images: [
-      "https://placehold.co/800x600?text=Cat+Eye+Tortoiseshell",
-      "https://placehold.co/800x600?text=Cat+Eye+Side"
+      'https://placehold.co/800x600?text=Cat+Eye+Tortoiseshell',
+      'https://placehold.co/800x600?text=Cat+Eye+Side',
     ],
-    description: "Make a statement with these bold cat-eye frames. Features a beautiful tortoiseshell pattern that adds warmth to any face shape.",
-    features: ["Premium Acetate", "Spring Hinges", "Fashion-forward design"],
-    isNewArrival: true,
+    description:
+      'Make a statement with these bold cat-eye frames. Features a beautiful tortoiseshell pattern that adds warmth to any face shape.',
+    features: ['Premium Acetate', 'Spring Hinges', 'Fashion-forward design'],
+    is_new_arrival: true,
   },
   {
-    name: "Clubmaster Classic",
-    slug: "clubmaster-classic",
-    brand: "Ray-Ban",
-    category: "eyeglasses",
-    frameShape: "clubmaster",
+    name: 'Clubmaster Classic',
+    slug: 'clubmaster-classic',
+    brand: 'Ray-Ban',
+    category: 'eyeglasses',
+    frame_shape: 'clubmaster',
     price: 7200,
     mrp: 9000,
-    stockCount: 18,
+    stock_count: 18,
     images: [
-      "https://placehold.co/800x600?text=Clubmaster+Front",
-      "https://placehold.co/800x600?text=Clubmaster+Detail"
+      'https://placehold.co/800x600?text=Clubmaster+Front',
+      'https://placehold.co/800x600?text=Clubmaster+Detail',
     ],
-    description: "Retro and timeless. Inspired by the 50s, the unmistakable design of the Clubmaster Classic is worn by cultural intellectuals.",
-    features: ["Half-rim design", "Adjustable nose pads", "Classic styling"],
-    isNewArrival: false,
+    description:
+      'Retro and timeless. Inspired by the 50s, the unmistakable design of the Clubmaster Classic is worn by cultural intellectuals.',
+    features: ['Half-rim design', 'Adjustable nose pads', 'Classic styling'],
+    is_new_arrival: false,
   },
   {
-    name: "Geometric Gold Wire",
-    slug: "geometric-gold-wire",
-    brand: "Dey Premium",
-    category: "eyeglasses",
-    frameShape: "geometric",
+    name: 'Geometric Gold Wire',
+    slug: 'geometric-gold-wire',
+    brand: 'Dey Premium',
+    category: 'eyeglasses',
+    frame_shape: 'geometric',
     price: 2499,
     mrp: 3500,
-    stockCount: 30,
+    stock_count: 30,
     images: [
-      "https://placehold.co/800x600?text=Geometric+Gold",
-      "https://placehold.co/800x600?text=Geometric+Angle"
+      'https://placehold.co/800x600?text=Geometric+Gold',
+      'https://placehold.co/800x600?text=Geometric+Angle',
     ],
-    description: "Stand out from the crowd with these delicate but striking geometric wire frames in a soft gold finish.",
-    features: ["Stainless Steel", "Unique angular shape", "Very lightweight"],
-    isNewArrival: true,
+    description:
+      'Stand out from the crowd with these delicate but striking geometric wire frames in a soft gold finish.',
+    features: ['Stainless Steel', 'Unique angular shape', 'Very lightweight'],
+    is_new_arrival: true,
   },
   {
-    name: "Holbrook Sport Performance",
-    slug: "holbrook-sport-performance",
-    brand: "Oakley",
-    category: "sports-glasses",
-    frameShape: "square",
+    name: 'Holbrook Sport Performance',
+    slug: 'holbrook-sport-performance',
+    brand: 'Oakley',
+    category: 'sports-glasses',
+    frame_shape: 'square',
     price: 9500,
     mrp: 12000,
-    stockCount: 5,
+    stock_count: 5,
     images: [
-      "https://placehold.co/800x600?text=Oakley+Holbrook",
-      "https://placehold.co/800x600?text=Oakley+Side"
+      'https://placehold.co/800x600?text=Oakley+Holbrook',
+      'https://placehold.co/800x600?text=Oakley+Side',
     ],
-    description: "Holbrook is a timeless, classic design fused with modern Oakley technology. Perfect for high performance and everyday wear.",
-    features: ["Prizm™ Lenses", "O Matter™ frame material", "High Definition Optics"],
-    isNewArrival: false,
+    description:
+      'Holbrook is a timeless, classic design fused with modern Oakley technology. Perfect for high performance and everyday wear.',
+    features: [
+      'Prizm™ Lenses',
+      'O Matter™ frame material',
+      'High Definition Optics',
+    ],
+    is_new_arrival: false,
   },
   {
-    name: "Kids Flexi Safe",
-    slug: "kids-flexi-safe",
-    brand: "Dey Kids",
-    category: "kids-glasses",
-    frameShape: "rectangle",
+    name: 'Kids Flexi Safe',
+    slug: 'kids-flexi-safe',
+    brand: 'Dey Kids',
+    category: 'kids-glasses',
+    frame_shape: 'rectangle',
     price: 999,
     mrp: 1500,
-    stockCount: 45,
+    stock_count: 45,
     images: [
-      "https://placehold.co/800x600?text=Kids+Flexi+Blue",
-      "https://placehold.co/800x600?text=Kids+Flexi+Bend"
+      'https://placehold.co/800x600?text=Kids+Flexi+Blue',
+      'https://placehold.co/800x600?text=Kids+Flexi+Bend',
     ],
-    description: "Unbreakable and ultra-flexible frames designed specifically for active kids. Safe, non-toxic materials.",
-    features: ["180 degree flexible hinge", "Non-toxic silicone", "Includes strap"],
-    isNewArrival: false,
+    description:
+      'Unbreakable and ultra-flexible frames designed specifically for active kids. Safe, non-toxic materials.',
+    features: [
+      '180 degree flexible hinge',
+      'Non-toxic silicone',
+      'Includes strap',
+    ],
+    is_new_arrival: false,
   },
   {
-    name: "Daily Disposables (30 Pack)",
-    slug: "daily-disposables-30",
-    brand: "Acuvue",
-    category: "contact-lenses",
-    frameShape: "round", // Fallback for schema
+    name: 'Daily Disposables (30 Pack)',
+    slug: 'daily-disposables-30',
+    brand: 'Acuvue',
+    category: 'contact-lenses',
+    frame_shape: 'round',
     price: 1800,
     mrp: 2200,
-    stockCount: 100,
+    stock_count: 100,
     images: [
-      "https://placehold.co/800x600?text=Contact+Lenses+Box",
-      "https://placehold.co/800x600?text=Contact+Lenses+Blister"
+      'https://placehold.co/800x600?text=Contact+Lenses+Box',
+      'https://placehold.co/800x600?text=Contact+Lenses+Blister',
     ],
-    description: "Experience fresh, comfortable vision every day with Acuvue Moist daily disposable contact lenses.",
-    features: ["LACREON Technology", "UV Blocking", "30 lenses per box"],
-    isNewArrival: false,
+    description:
+      'Experience fresh, comfortable vision every day with Acuvue Moist daily disposable contact lenses.',
+    features: ['LACREON Technology', 'UV Blocking', '30 lenses per box'],
+    is_new_arrival: false,
   },
   {
-    name: "Reading Pro +2.00",
-    slug: "reading-pro-200",
-    brand: "Dey Basics",
-    category: "reading-glasses",
-    frameShape: "rectangle",
+    name: 'Reading Pro +2.00',
+    slug: 'reading-pro-200',
+    brand: 'Dey Basics',
+    category: 'reading-glasses',
+    frame_shape: 'rectangle',
     price: 799,
     mrp: 1200,
-    stockCount: 60,
-    images: [
-      "https://placehold.co/800x600?text=Reading+Glasses",
-    ],
-    description: "Compact, durable reading glasses with premium scratch-resistant lenses.",
-    features: ["+2.00 Power", "Scratch-resistant", "Compact carrying case"],
-    isNewArrival: false,
+    stock_count: 60,
+    images: ['https://placehold.co/800x600?text=Reading+Glasses'],
+    description:
+      'Compact, durable reading glasses with premium scratch-resistant lenses.',
+    features: ['+2.00 Power', 'Scratch-resistant', 'Compact carrying case'],
+    is_new_arrival: false,
   },
   {
-    name: "Aviator Optical",
-    slug: "aviator-optical",
-    brand: "Ray-Ban",
-    category: "eyeglasses",
-    frameShape: "aviator",
+    name: 'Aviator Optical',
+    slug: 'aviator-optical',
+    brand: 'Ray-Ban',
+    category: 'eyeglasses',
+    frame_shape: 'aviator',
     price: 6500,
     mrp: 7500,
-    stockCount: 12,
-    images: [
-      "https://placehold.co/800x600?text=Aviator+Optical",
-    ],
-    description: "The iconic Aviator shape, now available as optical frames. Command attention in the boardroom.",
-    features: ["Metal frame", "Large fit", "Adjustable nose pads"],
-    isNewArrival: true,
+    stock_count: 12,
+    images: ['https://placehold.co/800x600?text=Aviator+Optical'],
+    description:
+      'The iconic Aviator shape, now available as optical frames. Command attention in the boardroom.',
+    features: ['Metal frame', 'Large fit', 'Adjustable nose pads'],
+    is_new_arrival: true,
   },
 ];
 
 async function seedDB() {
   try {
-    console.log('Connecting to MongoDB...');
-    await mongoose.connect(MONGODB_URI!);
-    console.log('Connected!');
+    console.log('Clearing existing products in Supabase...');
+    const { error: deleteError } = await supabase
+      .from('products')
+      .delete()
+      .gt('id', 0);
 
-    console.log('Clearing existing products...');
-    await Product.deleteMany({});
-    
-    console.log('Inserting seed data...');
-    // Auto calculate discount percentage
-    const processedProducts = seedProducts.map(p => {
-      let discountPercent = 0;
-      if (p.mrp > p.price) {
-        discountPercent = Math.round(((p.mrp - p.price) / p.mrp) * 100);
-      }
-      return { ...p, discountPercent };
+    if (deleteError) throw deleteError;
+
+    console.log('Inserting seed products...');
+    const processedProducts = seedProducts.map((p) => {
+      const discount_percent =
+        p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+      return { ...p, discount_percent };
     });
 
-    await Product.insertMany(processedProducts);
-    
+    const { error: insertError } = await supabase
+      .from('products')
+      .insert(processedProducts);
+
+    if (insertError) throw insertError;
+
     console.log(`Successfully seeded ${processedProducts.length} products!`);
     process.exit(0);
   } catch (error) {

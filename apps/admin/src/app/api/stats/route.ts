@@ -1,71 +1,96 @@
 import { NextResponse } from 'next/server';
-import connectToDatabase from '@/lib/mongodb';
-import Order from '@/models/Order';
-import Product from '@/models/Product';
-import Booking from '@/models/Booking';
+import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
-    await connectToDatabase();
-    
-    // Aggregations for summary cards
-    const totalOrders = await Order.countDocuments();
-    
-    const revenueResult = await Order.aggregate([
-      { $match: { orderStatus: { $ne: 'cancelled' } } },
-      { $group: { _id: null, total: { $sum: '$total' } } }
-    ]);
-    const totalRevenue = revenueResult.length > 0 ? revenueResult[0].total : 0;
-    
-    const totalProducts = await Product.countDocuments();
-    const pendingOrdersCount = await Order.countDocuments({ orderStatus: 'pending' });
+    const supabase = createSupabaseAdminClient();
 
-    // Chart.js data: Orders over the last 30 days
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-    const recentOrders = await Order.aggregate([
-      { $match: { createdAt: { $gte: thirtyDaysAgo } } },
-      {
-        $group: {
-          _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
-          count: { $sum: 1 }
-        }
-      },
-      { $sort: { _id: 1 } }
+    const [
+      { count: totalOrders, error: ordersCountError },
+      { count: totalProducts, error: productsCountError },
+      { count: pendingOrdersCount, error: pendingCountError },
+      { data: nonCancelledOrders, error: revenueError },
+      { data: recentOrders, error: recentError },
+    ] = await Promise.all([
+      supabase.from('orders').select('id', { count: 'exact', head: true }),
+      supabase.from('products').select('id', { count: 'exact', head: true }),
+      supabase
+        .from('orders')
+        .select('id', { count: 'exact', head: true })
+        .eq('order_status', 'pending'),
+      supabase
+        .from('orders')
+        .select('total')
+        .neq('order_status', 'cancelled'),
+      supabase
+        .from('orders')
+        .select('created_at')
+        .gte('created_at', thirtyDaysAgo.toISOString()),
     ]);
 
-    // Fill missing days with 0 so the chart looks continuous
-    const chartLabels = [];
-    const chartData = [];
-    
+    if (
+      ordersCountError ||
+      productsCountError ||
+      pendingCountError ||
+      revenueError ||
+      recentError
+    ) {
+      throw (
+        ordersCountError ||
+        productsCountError ||
+        pendingCountError ||
+        revenueError ||
+        recentError
+      );
+    }
+
+    const totalRevenue = (nonCancelledOrders ?? []).reduce(
+      (sum, o) => sum + Number(o.total ?? 0),
+      0
+    );
+
+    const countsByDate = new Map<string, number>();
+    for (const order of recentOrders ?? []) {
+      const dateStr = new Date(order.created_at).toISOString().split('T')[0];
+      countsByDate.set(dateStr, (countsByDate.get(dateStr) ?? 0) + 1);
+    }
+
+    const chartLabels: string[] = [];
+    const chartData: number[] = [];
+
     for (let i = 29; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
       const dateStr = d.toISOString().split('T')[0];
-      
-      chartLabels.push(d.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }));
-      
-      const found = recentOrders.find(o => o._id === dateStr);
-      chartData.push(found ? found.count : 0);
+
+      chartLabels.push(
+        d.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })
+      );
+      chartData.push(countsByDate.get(dateStr) ?? 0);
     }
 
     return NextResponse.json({
       summary: {
-        totalOrders,
+        totalOrders: totalOrders ?? 0,
         totalRevenue,
-        totalProducts,
-        pendingOrdersCount
+        totalProducts: totalProducts ?? 0,
+        pendingOrdersCount: pendingOrdersCount ?? 0,
       },
       chart: {
         labels: chartLabels,
-        data: chartData
-      }
+        data: chartData,
+      },
     });
-
   } catch (error) {
     console.error('Error fetching admin stats:', error);
-    return NextResponse.json({ error: 'Failed to fetch admin stats' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to fetch admin stats' },
+      { status: 500 }
+    );
   }
 }

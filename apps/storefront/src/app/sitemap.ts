@@ -1,12 +1,11 @@
 import { MetadataRoute } from 'next';
-import connectToDatabase from '@/lib/mongodb';
-import Product from '@/models/Product';
+import { createPublicClient } from '@/lib/supabase/public';
 
 export const dynamic = 'force-dynamic';
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://deyopticals.com';
-  
-  // Static Routes
+
   const routes = [
     '',
     '/products',
@@ -16,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/return-policy',
     '/privacy-policy',
     '/terms',
-    '/faq'
+    '/faq',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date().toISOString(),
@@ -25,12 +24,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    await connectToDatabase();
-    const products = await Product.find({}, { slug: 1, updatedAt: 1 }).lean();
-    
-    const productRoutes = products.map((product) => ({
+    const supabase = createPublicClient();
+    const { data: products, error } = await supabase
+      .from('products')
+      .select('slug, updated_at');
+
+    if (error) throw error;
+
+    const productRoutes = (products ?? []).map((product) => ({
       url: `${baseUrl}/products/${product.slug}`,
-      lastModified: product.updatedAt ? new Date(product.updatedAt).toISOString() : new Date().toISOString(),
+      lastModified: product.updated_at
+        ? new Date(product.updated_at).toISOString()
+        : new Date().toISOString(),
       changeFrequency: 'weekly' as const,
       priority: 0.9,
     }));

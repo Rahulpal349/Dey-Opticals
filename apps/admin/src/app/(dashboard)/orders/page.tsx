@@ -36,7 +36,7 @@ export default function AdminOrdersPage() {
         body: JSON.stringify({ orderStatus: newStatus })
       });
       // Update local state
-      setOrders(orders.map(o => o._id === orderId ? { ...o, orderStatus: newStatus } : o));
+      setOrders(orders.map(o => o.id === orderId ? { ...o, orderStatus: newStatus } : o));
       toast.success('Order status updated');
     } catch (error) {
       console.error('Failed to update status', error);
@@ -86,9 +86,9 @@ export default function AdminOrdersPage() {
                 </tr>
               ) : (
                 orders.map((order) => (
-                  <tr key={order._id} className="hover:bg-slate-50 transition-colors">
+                  <tr key={order.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-6 py-4 font-mono text-xs font-medium">
-                      {order.orderId || order._id.slice(-8).toUpperCase()}
+                      {order.orderId || String(order.id).slice(-8).toUpperCase()}
                     </td>
                     <td className="px-6 py-4">
                       <p className="font-semibold text-slate-900">{order.shippingAddress?.name || 'Unknown'}</p>
@@ -104,9 +104,9 @@ export default function AdminOrdersPage() {
                       <div className="flex items-center gap-2">
                         <select
                           value={order.orderStatus}
-                          onChange={(e) => handleStatusChange(order._id, e.target.value)}
-                          disabled={updating === order._id}
-                          className={`text-xs font-semibold px-2 py-1 rounded-full border outline-none cursor-pointer ${getStatusColor(order.orderStatus)} ${updating === order._id ? 'opacity-50' : ''}`}
+                          onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                          disabled={updating === order.id}
+                          className={`text-xs font-semibold px-2 py-1 rounded-full border outline-none cursor-pointer ${getStatusColor(order.orderStatus)} ${updating === order.id ? 'opacity-50' : ''}`}
                         >
                           <option value="pending">Pending</option>
                           <option value="confirmed">Confirmed</option>

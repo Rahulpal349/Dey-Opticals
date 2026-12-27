@@ -13,17 +13,17 @@ export const Header: React.FC = () => {
 
   useEffect(() => {
     setMounted(true);
-    if (!user) {
-      fetch('/api/auth/me')
-        .then(res => res.json())
-        .then(data => {
-          if (data.authenticated) {
-            setUser(data.user);
-          }
-        })
-        .catch(() => {});
-    }
-  }, [user, setUser]);
+    fetch('/api/auth/me')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.authenticated) {
+          setUser(data.user);
+        } else {
+          setUser(null);
+        }
+      })
+      .catch(() => {});
+  }, [setUser]);
 
   const cartCount = mounted ? cart.reduce((acc, item) => acc + item.quantity, 0) : 0;
   const wishlistCount = mounted ? wishlist.length : 0;

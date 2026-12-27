@@ -35,7 +35,7 @@ export default function AdminBookingsPage() {
         body: JSON.stringify({ id: bookingId, status: newStatus })
       });
       // Update local state
-      setBookings(bookings.map(b => b._id === bookingId ? { ...b, status: newStatus } : b));
+      setBookings(bookings.map(b => b.id === bookingId ? { ...b, status: newStatus } : b));
       toast.success('Booking status updated');
     } catch (error) {
       console.error('Failed to update status', error);
@@ -83,7 +83,7 @@ export default function AdminBookingsPage() {
                 </tr>
               ) : (
                 bookings.map((booking) => (
-                  <tr key={booking._id} className="hover:bg-slate-50 transition-colors">
+                  <tr key={booking.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-6 py-4">
                       <p className="font-semibold text-slate-900">{booking.name}</p>
                       <a href={`tel:${booking.phone}`} className="text-xs text-primary hover:underline flex items-center gap-1 mt-1">
@@ -108,9 +108,9 @@ export default function AdminBookingsPage() {
                       <div className="flex items-center gap-2">
                         <select
                           value={booking.status}
-                          onChange={(e) => handleStatusChange(booking._id, e.target.value)}
-                          disabled={updating === booking._id}
-                          className={`text-xs font-semibold px-2 py-1 rounded-full border outline-none cursor-pointer ${getStatusColor(booking.status)} ${updating === booking._id ? 'opacity-50' : ''}`}
+                          onChange={(e) => handleStatusChange(booking.id, e.target.value)}
+                          disabled={updating === booking.id}
+                          className={`text-xs font-semibold px-2 py-1 rounded-full border outline-none cursor-pointer ${getStatusColor(booking.status)} ${updating === booking.id ? 'opacity-50' : ''}`}
                         >
                           <option value="pending">Pending</option>
                           <option value="confirmed">Confirmed</option>

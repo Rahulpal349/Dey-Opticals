@@ -53,11 +53,11 @@ export default function OrdersPage() {
       ) : (
         <div className="space-y-4">
           {orders.map(order => (
-            <Link key={order._id} href={`/orders/${order._id}`}>
+            <Link key={order.id} href={`/orders/${order.id}`}>
               <div className="bg-white border rounded-xl p-6 hover:shadow-sm transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer group">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="font-semibold font-mono text-sm">#{order.orderId || order._id.toString().slice(-8)}</span>
+                    <span className="font-semibold font-mono text-sm">#{order.orderId || String(order.id).slice(-8)}</span>
                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${getStatusColor(order.orderStatus)}`}>
                       {order.orderStatus}
                     </span>

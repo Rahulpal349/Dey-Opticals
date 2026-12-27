@@ -1,60 +1,73 @@
 import { loadEnvConfig } from '@next/env';
-import mongoose from 'mongoose';
-import bcrypt from 'bcryptjs';
+import { createClient } from '@supabase/supabase-js';
 
 // Load environment variables from .env.local
-const projectDir = process.cwd();
-loadEnvConfig(projectDir);
+loadEnvConfig(process.cwd());
 
-const MONGODB_URI = process.env.MONGODB_URI;
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const serviceRoleKey =
+  process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-if (!MONGODB_URI) {
-  console.error('Please define the MONGODB_URI environment variable inside .env.local');
+if (!supabaseUrl || !serviceRoleKey) {
+  console.error(
+    'Please define NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY) inside .env.local'
+  );
   process.exit(1);
 }
 
-// User Schema for seeding admin
-const UserSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  phone: { type: String, required: true },
-  passwordHash: { type: String, required: true },
-  role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
-  createdAt: { type: Date, default: Date.now }
+const supabase = createClient(supabaseUrl, serviceRoleKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
 });
-
-const User = mongoose.models.User || mongoose.model('User', UserSchema);
 
 async function seedAdmin() {
   try {
-    console.log('Connecting to MongoDB...');
-    await mongoose.connect(MONGODB_URI!);
-    console.log('Connected!');
+    const adminEmail = process.env.ADMIN_EMAIL || 'admin@deyopticals.com';
+    const adminPassword = process.env.ADMIN_PASSWORD || 'adminpassword123';
 
-    const adminEmail = 'admin@deyopticals.com';
-    const adminPassword = 'adminpassword123';
-    
-    // Check if admin already exists
-    const existingAdmin = await User.findOne({ email: adminEmail });
-    if (existingAdmin) {
-       console.log('Admin user already exists. Email: ' + adminEmail + ' / Password: ' + adminPassword);
-       process.exit(0);
+    const { data: usersData, error: listError } =
+      await supabase.auth.admin.listUsers();
+    if (listError) throw listError;
+
+    const existingUser = usersData.users.find(
+      (u) => u.email?.toLowerCase() === adminEmail.toLowerCase()
+    );
+
+    if (existingUser) {
+      await supabase.auth.admin.updateUserById(existingUser.id, {
+        app_metadata: { ...existingUser.app_metadata, role: 'admin' },
+      });
+      await supabase
+        .from('profiles')
+        .update({ role: 'admin' })
+        .eq('id', existingUser.id);
+      console.log(`Admin user already exists and role verified: ${adminEmail}`);
+      process.exit(0);
     }
-    
-    const passwordHash = await bcrypt.hash(adminPassword, 10);
-    
-    await User.create({
-      name: 'Admin User',
+
+    const { data, error } = await supabase.auth.admin.createUser({
       email: adminEmail,
-      phone: '9999999999',
-      passwordHash,
-      role: 'admin'
+      password: adminPassword,
+      email_confirm: true,
+      user_metadata: { name: 'Admin User', phone: '9999999999' },
+      app_metadata: { role: 'admin' },
     });
-    
-    console.log('Admin user created successfully!');
+
+    if (error) throw error;
+
+    if (data.user) {
+      await supabase
+        .from('profiles')
+        .upsert({
+          id: data.user.id,
+          name: 'Admin User',
+          email: adminEmail,
+          phone: '9999999999',
+          role: 'admin',
+        });
+    }
+
+    console.log('Admin user created successfully in Supabase Auth!');
     console.log('Email: ' + adminEmail);
-    console.log('Password: ' + adminPassword);
-    
     process.exit(0);
   } catch (error) {
     console.error('Error seeding admin:', error);

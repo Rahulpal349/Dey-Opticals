@@ -4,22 +4,27 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { useStore } from '@/store/useStore';
 
 export default function SignupPage() {
   const router = useRouter();
+  const { setUser } = useStore();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    phone: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
   });
   const [error, setError] = useState('');
+  const [infoMessage, setInfoMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
+    setInfoMessage('');
 
     if (formData.password !== formData.confirmPassword) {
       setError('Passwords do not match');
@@ -34,17 +39,36 @@ export default function SignupPage() {
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
-          password: formData.password
-        })
+          phone: formData.phone,
+          password: formData.password,
+        }),
       });
-      
+
       const data = await res.json();
-      
+
       if (!res.ok) {
         throw new Error(data.error || 'Signup failed');
       }
 
-      // Automatically redirect to login page
+      if (data.needsEmailConfirmation) {
+        setInfoMessage(
+          data.message ||
+            'Account created! Please check your email to confirm your account before logging in.'
+        );
+        return;
+      }
+
+      const meRes = await fetch('/api/auth/me');
+      if (meRes.ok) {
+        const meData = await meRes.json();
+        if (meData.authenticated) {
+          setUser(meData.user);
+          router.push('/profile');
+          router.refresh();
+          return;
+        }
+      }
+
       router.push('/login?redirect=/profile');
     } catch (err: any) {
       setError(err.message);
@@ -65,51 +89,73 @@ export default function SignupPage() {
           </div>
         )}
 
+        {infoMessage && (
+          <div className="bg-green-50 text-green-700 p-3 rounded-lg text-sm mb-6 border border-green-100">
+            {infoMessage}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
             <label className="text-sm font-medium">Full Name</label>
-            <input 
-              required 
-              type="text" 
+            <input
+              required
+              type="text"
+              name="name"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full border rounded-md px-3 py-2 focus:ring-primary focus:border-primary outline-none" 
+              className="w-full border rounded-md px-3 py-2 focus:ring-primary focus:border-primary outline-none"
               placeholder="Rahul Dey"
             />
           </div>
           <div className="space-y-1">
             <label className="text-sm font-medium">Email Address</label>
-            <input 
-              required 
-              type="email" 
+            <input
+              required
+              type="email"
+              name="email"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="w-full border rounded-md px-3 py-2 focus:ring-primary focus:border-primary outline-none" 
+              className="w-full border rounded-md px-3 py-2 focus:ring-primary focus:border-primary outline-none"
               placeholder="you@example.com"
             />
           </div>
           <div className="space-y-1">
+            <label className="text-sm font-medium">Phone Number (optional)</label>
+            <input
+              type="tel"
+              name="phone"
+              maxLength={10}
+              value={formData.phone}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              className="w-full border rounded-md px-3 py-2 focus:ring-primary focus:border-primary outline-none"
+              placeholder="9876543210"
+            />
+          </div>
+          <div className="space-y-1">
             <label className="text-sm font-medium">Password</label>
-            <input 
-              required 
-              type="password" 
+            <input
+              required
+              type="password"
+              name="password"
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              className="w-full border rounded-md px-3 py-2 focus:ring-primary focus:border-primary outline-none" 
+              className="w-full border rounded-md px-3 py-2 focus:ring-primary focus:border-primary outline-none"
               placeholder="••••••••"
-              minLength={6}
+              minLength={8}
             />
           </div>
           <div className="space-y-1">
             <label className="text-sm font-medium">Confirm Password</label>
-            <input 
-              required 
-              type="password" 
+            <input
+              required
+              type="password"
+              name="confirmPassword"
               value={formData.confirmPassword}
               onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-              className="w-full border rounded-md px-3 py-2 focus:ring-primary focus:border-primary outline-none" 
+              className="w-full border rounded-md px-3 py-2 focus:ring-primary focus:border-primary outline-none"
               placeholder="••••••••"
-              minLength={6}
+              minLength={8}
             />
           </div>
 

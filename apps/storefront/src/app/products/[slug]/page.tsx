@@ -1,14 +1,21 @@
 import { Metadata } from 'next';
 import ProductDetailClient from './ProductDetailClient';
-import connectToDatabase from '@/lib/mongodb';
-import Product from '@/models/Product';
+import { createPublicClient } from '@/lib/supabase/public';
 
 export const revalidate = 3600; // revalidate every hour
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}): Promise<Metadata> {
   try {
-    await connectToDatabase();
-    const product = await Product.findOne({ slug: params.slug }).lean();
+    const supabase = createPublicClient();
+    const { data: product } = await supabase
+      .from('products')
+      .select('name, description, images')
+      .eq('slug', params.slug)
+      .maybeSingle();
 
     if (!product) {
       return {
@@ -24,7 +31,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
         description: product.description.slice(0, 160),
         images: [
           {
-            url: product.images[0] || '/og-image.jpg',
+            url: product.images?.[0] || '/og-image.jpg',
             width: 800,
             height: 800,
             alt: product.name,
@@ -32,7 +39,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
         ],
       },
     };
-  } catch (error) {
+  } catch {
     return {
       title: 'Dey Opticals',
     };

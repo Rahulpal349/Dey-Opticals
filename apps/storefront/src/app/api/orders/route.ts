@@ -1,25 +1,33 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { jwtVerify } from 'jose';
-import connectToDatabase from '@/lib/mongodb';
-import Order from '@/models/Order';
+import { createClient } from '@/lib/supabase/server';
+import { mapOrder } from '@/shared/lib/mappers';
+import type { OrderRow } from '@/shared/types/database';
 
 export const dynamic = 'force-dynamic';
-export async function GET(request: Request) {
-  try {
-    const token = cookies().get('token')?.value;
 
-    if (!token) {
+export async function GET() {
+  try {
+    const supabase = createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    const { payload } = await jwtVerify(token, secret);
+    const { data, error } = await supabase
+      .from('orders')
+      .select('*, order_items(*)')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
 
-    await connectToDatabase();
-    
-    const orders = await Order.find({ userId: payload.userId }).sort({ createdAt: -1 }).lean();
-    
+    if (error) {
+      throw error;
+    }
+
+    const orders = ((data as OrderRow[] | null) ?? []).map(mapOrder);
     return NextResponse.json(orders);
   } catch (error) {
     console.error('Error fetching orders:', error);

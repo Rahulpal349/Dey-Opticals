@@ -8,16 +8,23 @@ import {
   Star, CheckCircle
 } from "lucide-react";
 
-import connectToDatabase from '@/lib/mongodb';
-import Product from '@/models/Product';
+import { createPublicClient } from '@/lib/supabase/public';
+import { mapProduct } from '@/shared/lib/mappers';
+import type { ProductRow } from '@/shared/types/database';
 
 async function getNewArrivals() {
   try {
-    await connectToDatabase();
-    const products = await Product.find({}).sort({ createdAt: -1 }).limit(8).lean();
-    return JSON.parse(JSON.stringify(products));
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from('products')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(8);
+
+    if (error) throw error;
+    return ((data as ProductRow[] | null) ?? []).map(mapProduct);
   } catch (error) {
-    console.error("Failed to fetch new arrivals:", error);
+    console.error('Failed to fetch new arrivals:', error);
     return [];
   }
 }
@@ -131,9 +138,9 @@ export default async function Home() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {newArrivals.map((product: any) => (
-            <Link href={`/products/${product.slug}`} key={product._id} className="cursor-pointer group">
+            <Link href={`/products/${product.slug}`} key={product.id} className="cursor-pointer group">
               <ProductCard
-                id={product._id}
+                id={product.id}
                 brand={product.brand}
                 name={product.name}
                 price={product.price}

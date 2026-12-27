@@ -57,7 +57,7 @@ export default function OrderDetailPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-bold font-heading mb-1">Order Details</h1>
-          <p className="text-gray-500 font-mono text-sm">Order #{order.orderId || order._id}</p>
+          <p className="text-gray-500 font-mono text-sm">Order #{order.orderId || order.id}</p>
         </div>
         <div className="text-sm text-gray-500">
           Placed on {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}

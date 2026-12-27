@@ -60,7 +60,7 @@ export default function AdminProductsPage() {
   };
 
   const openEditModal = (product: any) => {
-    setEditingId(product._id);
+    setEditingId(product.id);
     setFormData({
       name: product.name,
       brand: product.brand || '',
@@ -168,7 +168,7 @@ export default function AdminProductsPage() {
                 </tr>
               ) : (
                 products.map((product) => (
-                  <tr key={product._id} className="hover:bg-slate-50 transition-colors">
+                  <tr key={product.id} className="hover:bg-slate-50 transition-colors">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 relative bg-gray-100 rounded border overflow-hidden shrink-0">
@@ -198,7 +198,7 @@ export default function AdminProductsPage() {
                       <button onClick={() => openEditModal(product)} className="p-2 text-slate-400 hover:text-primary transition-colors">
                         <Edit2 className="w-4 h-4" />
                       </button>
-                      <button onClick={() => handleDelete(product._id)} className="p-2 text-slate-400 hover:text-red-500 transition-colors">
+                      <button onClick={() => handleDelete(product.id)} className="p-2 text-slate-400 hover:text-red-500 transition-colors">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </td>

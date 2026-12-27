@@ -23,13 +23,17 @@ jobs:
       run: npm ci
       
     - name: Run lint
-      run: npm run lint
+      run: npm run lint --workspace=apps/storefront
       
-    - name: Build Next.js app
-      run: npm run build
+    - name: Build Next.js apps
+      run: |
+        npm run build --workspace=apps/storefront
+        npm run build --workspace=apps/admin
       env:
         NEXT_PUBLIC_RAZORPAY_KEY_ID: dummy
+        RAZORPAY_KEY_ID: dummy
         RAZORPAY_KEY_SECRET: dummy
         RAZORPAY_WEBHOOK_SECRET: dummy
-        MONGODB_URI: dummy
-        JWT_SECRET: dummy
+        NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy
+        SUPABASE_SERVICE_ROLE_KEY: dummy

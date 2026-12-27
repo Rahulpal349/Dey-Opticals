@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
-import connectToDatabase from '@/lib/mongodb';
-import Order from '@/models/Order';
+import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +11,10 @@ export async function POST(request: Request) {
     const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
 
     if (!signature || !webhookSecret) {
-      return NextResponse.json({ error: 'Missing signature or secret' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Missing signature or secret' },
+        { status: 400 }
+      );
     }
 
     const expectedSignature = crypto
@@ -25,48 +27,73 @@ export async function POST(request: Request) {
     }
 
     const event = JSON.parse(rawBody);
-    await connectToDatabase();
-
-    // Idempotency: We search by the razorpay order_id included in the event
     const razorpayOrderId = event.payload?.payment?.entity?.order_id;
+
     if (!razorpayOrderId) {
       return NextResponse.json({ error: 'No order_id in event' }, { status: 400 });
     }
 
-    const order = await Order.findOne({ orderId: razorpayOrderId });
+    const supabase = createSupabaseAdminClient();
+    const { data: order, error: findError } = await supabase
+      .from('orders')
+      .select('id, order_status, payment_status, payment_id, webhook_log')
+      .eq('razorpay_order_id', razorpayOrderId)
+      .maybeSingle();
+
+    if (findError) {
+      throw findError;
+    }
+
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
-    // Append to webhook log
-    order.webhookLog.push({
-      event: event.event,
-      timestamp: new Date(),
-      data: event.payload
-    });
+    const currentLog = Array.isArray(order.webhook_log) ? order.webhook_log : [];
+    const updatedLog = [
+      ...currentLog,
+      {
+        event: event.event,
+        timestamp: new Date().toISOString(),
+        data: event.payload,
+      },
+    ];
 
-    // Handle events
+    let paymentStatus = order.payment_status;
+    let orderStatus = order.order_status;
+    let paymentId = order.payment_id;
+
     switch (event.event) {
       case 'payment.captured':
-        if (order.paymentStatus !== 'captured') {
-          order.paymentStatus = 'captured';
-          order.orderStatus = 'confirmed';
-          order.paymentId = event.payload.payment.entity.id;
+        if (paymentStatus !== 'captured') {
+          paymentStatus = 'captured';
+          orderStatus = 'confirmed';
+          paymentId = event.payload.payment.entity.id;
         }
         break;
       case 'payment.failed':
-        if (order.paymentStatus !== 'captured') {
-          order.paymentStatus = 'failed';
-          // we don't cancel order yet, user might retry
+        if (paymentStatus !== 'captured') {
+          paymentStatus = 'failed';
         }
         break;
       case 'refund.processed':
-        order.paymentStatus = 'refunded';
-        order.orderStatus = 'cancelled';
+        paymentStatus = 'refunded';
+        orderStatus = 'cancelled';
         break;
     }
 
-    await order.save();
+    const { error: updateError } = await supabase
+      .from('orders')
+      .update({
+        payment_status: paymentStatus,
+        order_status: orderStatus,
+        payment_id: paymentId,
+        webhook_log: updatedLog,
+      })
+      .eq('id', order.id);
+
+    if (updateError) {
+      throw updateError;
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

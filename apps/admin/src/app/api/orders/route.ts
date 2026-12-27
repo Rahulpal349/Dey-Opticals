@@ -1,14 +1,23 @@
 import { NextResponse } from 'next/server';
-import connectToDatabase from '@/lib/mongodb';
-import Order from '@/models/Order';
+import { createSupabaseAdminClient } from '@/lib/supabase/admin';
+import { mapOrder } from '@/shared/lib/mappers';
+import type { OrderRow } from '@/shared/types/database';
 
 export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
-    await connectToDatabase();
-    // Fetch all orders sorted by newest first
-    const orders = await Order.find({}).sort({ createdAt: -1 }).lean();
-    return NextResponse.json(orders);
+    const supabase = createSupabaseAdminClient();
+    const { data, error } = await supabase
+      .from('orders')
+      .select('*, order_items(*)')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    return NextResponse.json(
+      ((data as OrderRow[] | null) ?? []).map(mapOrder)
+    );
   } catch (error) {
     console.error('Error fetching admin orders:', error);
     return NextResponse.json({ error: 'Failed to fetch orders' }, { status: 500 });

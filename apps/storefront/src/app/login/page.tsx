@@ -68,9 +68,10 @@ function LoginForm() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
             <label className="text-sm font-medium">Email Address</label>
-            <input 
-              required 
-              type="email" 
+            <input
+              required
+              type="email"
+              name="email"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               className="w-full border rounded-md px-3 py-2 focus:ring-primary focus:border-primary outline-none" 
@@ -82,9 +83,10 @@ function LoginForm() {
               Password
               <span className="text-primary hover:underline cursor-pointer">Forgot?</span>
             </label>
-            <input 
-              required 
-              type="password" 
+            <input
+              required
+              type="password"
+              name="password"
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
               className="w-full border rounded-md px-3 py-2 focus:ring-primary focus:border-primary outline-none" 
