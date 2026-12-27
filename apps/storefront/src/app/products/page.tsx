@@ -331,9 +331,9 @@ function ProductsCatalog() {
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-8">
-        {/* Desktop Sidebar */}
-        <aside className="hidden md:block w-60 shrink-0">
+      <div className="flex flex-col md:flex-row gap-5 lg:gap-8">
+        {/* Tablet & Desktop Sidebar */}
+        <aside className="hidden md:block w-52 lg:w-60 shrink-0">
           <div className="liquid-glass rounded-3xl p-5 border border-gold/25 sticky top-24">
             <FilterSidebar />
           </div>
@@ -383,7 +383,7 @@ function ProductsCatalog() {
         <div className="flex-1 min-w-0">
           {products.length > 0 ? (
             <>
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 md:gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
                 {products.map((product) => (
                   <Link
                     key={product.id}

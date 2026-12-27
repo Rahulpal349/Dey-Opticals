@@ -54,6 +54,13 @@ export const MobileBottomNav: React.FC = () => {
     };
   }, [moreOpen]);
 
+  const isProductDetail =
+    pathname.startsWith('/products/') && pathname !== '/products';
+
+  if (isProductDetail) {
+    return null;
+  }
+
   const isHome = pathname === '/';
   const isCollection = pathname.startsWith('/products');
   const isAccount =

@@ -115,9 +115,24 @@ describe('Admin validation schemas', () => {
         mrp: 10500,
         stockCount: 10,
         images: ['https://example.com/1.jpg'],
+        colors: ['Gold', 'Black'],
         description: 'Classic metal aviator sunglasses',
         features: ['UV400'],
         isNewArrival: true,
+      }).success
+    ).toBe(true);
+
+    expect(
+      adminProductSchema.safeParse({
+        name: 'No Colors Frame',
+        brand: 'Ray-Ban',
+        category: 'eyeglasses',
+        frameShape: 'round',
+        price: 1200,
+        mrp: 1600,
+        stockCount: 5,
+        images: ['https://example.com/1.webp'],
+        description: 'Frame without extra colors configured',
       }).success
     ).toBe(true);
 

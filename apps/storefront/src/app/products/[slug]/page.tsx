@@ -2,7 +2,9 @@ import { Metadata } from 'next';
 import ProductDetailClient from './ProductDetailClient';
 import { createPublicClient } from '@/lib/supabase/public';
 
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+export const fetchCache = 'force-no-store';
 
 export async function generateMetadata({
   params,

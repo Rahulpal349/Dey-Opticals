@@ -2,7 +2,12 @@ import { NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { requireAdmin } from '@/lib/auth';
 import { adminProductUpdateSchema } from '@/lib/validations';
-import { mapProduct } from '@/shared/lib/mappers';
+import {
+  encodeFeaturesWithColorsFallback,
+  isMissingColorsColumnError,
+  mapProduct,
+  splitFeaturesAndColors,
+} from '@/shared/lib/mappers';
 import type { ProductRow } from '@/shared/types/database';
 
 export const dynamic = 'force-dynamic';
@@ -47,6 +52,7 @@ export async function PUT(
     if (data.mrp !== undefined) updates.mrp = data.mrp;
     if (data.stockCount !== undefined) updates.stock_count = data.stockCount;
     if (data.images !== undefined) updates.images = data.images;
+    if (data.colors !== undefined) updates.colors = data.colors;
     if (data.description !== undefined) updates.description = data.description;
     if (data.features !== undefined) updates.features = data.features;
     if (data.isNewArrival !== undefined) updates.is_new_arrival = data.isNewArrival;
@@ -59,12 +65,47 @@ export async function PUT(
     }
 
     const supabase = createSupabaseAdminClient();
-    const { data: updatedProduct, error } = await supabase
+    let { data: updatedProduct, error } = await supabase
       .from('products')
       .update(updates)
       .eq('id', productId)
       .select('*')
       .maybeSingle();
+
+    if (error && isMissingColorsColumnError(error)) {
+      const fallbackUpdates: Record<string, unknown> = { ...updates };
+      delete fallbackUpdates.colors;
+
+      if (data.colors !== undefined || data.features !== undefined) {
+        let baseFeatures = data.features;
+        let baseColors = data.colors;
+
+        if (baseFeatures === undefined || baseColors === undefined) {
+          const { data: existing } = await supabase
+            .from('products')
+            .select('features')
+            .eq('id', productId)
+            .maybeSingle();
+          const parsedExisting = splitFeaturesAndColors(existing?.features, []);
+          if (baseFeatures === undefined) baseFeatures = parsedExisting.features;
+          if (baseColors === undefined) baseColors = parsedExisting.colors;
+        }
+
+        fallbackUpdates.features = encodeFeaturesWithColorsFallback(
+          baseFeatures,
+          baseColors
+        );
+      }
+
+      const retry = await supabase
+        .from('products')
+        .update(fallbackUpdates)
+        .eq('id', productId)
+        .select('*')
+        .maybeSingle();
+      updatedProduct = retry.data;
+      error = retry.error;
+    }
 
     if (error) throw error;
 

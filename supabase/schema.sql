@@ -144,12 +144,16 @@ create table if not exists public.products (
   discount_percent integer not null default 0 check (discount_percent >= 0 and discount_percent <= 100),
   stock_count integer not null default 0 check (stock_count >= 0),
   images text[] not null default '{}',
+  colors text[] not null default '{}',
   description text not null,
   features text[] not null default '{}',
   is_new_arrival boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.products
+  add column if not exists colors text[] not null default '{}';
 
 create index if not exists products_category_idx on public.products (category);
 create index if not exists products_frame_shape_idx on public.products (frame_shape);

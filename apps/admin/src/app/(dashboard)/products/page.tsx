@@ -27,6 +27,7 @@ export default function AdminProductsPage() {
     mrp: '',
     stockCount: '',
     images: [] as string[],
+    colorsText: '',
     description: '',
     featuresText: '',
     isNewArrival: false,
@@ -70,6 +71,7 @@ export default function AdminProductsPage() {
       mrp: '',
       stockCount: '',
       images: [],
+      colorsText: '',
       description: '',
       featuresText: '',
       isNewArrival: false,
@@ -89,6 +91,7 @@ export default function AdminProductsPage() {
       mrp: product.mrp.toString(),
       stockCount: product.stockCount.toString(),
       images: product.images && product.images.length > 0 ? [...product.images] : [],
+      colorsText: (product.colors ?? []).join(', '),
       description: product.description || '',
       featuresText: (product.features ?? []).join(', '),
       isNewArrival: Boolean(product.isNewArrival),
@@ -141,6 +144,10 @@ export default function AdminProductsPage() {
       mrp: Number(formData.mrp),
       stockCount: Number(formData.stockCount),
       images: cleanImages,
+      colors: formData.colorsText
+        .split(',')
+        .map((c) => c.trim())
+        .filter(Boolean),
       description: formData.description,
       features: formData.featuresText
         .split(',')
@@ -453,6 +460,68 @@ export default function AdminProductsPage() {
                       }))
                     }
                   />
+                </div>
+
+                <div className="space-y-2 md:col-span-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="text-sm font-medium">
+                      Frame Colours (Optional, comma-separated)
+                    </label>
+                    <span className="text-xs text-slate-500">
+                      Leave empty if only one colour
+                    </span>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="e.g. Obsidian Black, Classic Gold, Rose Pink"
+                    value={formData.colorsText}
+                    onChange={(e) =>
+                      setFormData({ ...formData, colorsText: e.target.value })
+                    }
+                    className="w-full border rounded-lg px-3 py-2"
+                  />
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {[
+                      'Obsidian Black',
+                      'Classic Gold',
+                      'Rose Pink',
+                      'Tortoise Amber',
+                      'Silver',
+                      'Crystal Clear',
+                    ].map((preset) => {
+                      const currentColors = formData.colorsText
+                        .split(',')
+                        .map((c) => c.trim())
+                        .filter(Boolean);
+                      const active = currentColors.some(
+                        (c) => c.toLowerCase() === preset.toLowerCase()
+                      );
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => {
+                            const nextColors = active
+                              ? currentColors.filter(
+                                  (c) => c.toLowerCase() !== preset.toLowerCase()
+                                )
+                              : [...currentColors, preset];
+                            setFormData({
+                              ...formData,
+                              colorsText: nextColors.join(', '),
+                            });
+                          }}
+                          className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
+                            active
+                              ? 'bg-slate-900 text-white border-slate-900'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          }`}
+                        >
+                          {active ? `✓ ${preset}` : `+ ${preset}`}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="space-y-2 md:col-span-2">

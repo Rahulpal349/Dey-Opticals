@@ -28,32 +28,59 @@ import { mapProduct } from '@/shared/lib/mappers';
 import type { ProductDTO, ProductRow } from '@/shared/types/database';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+export const fetchCache = 'force-no-store';
 
-async function getHomeCatalog(): Promise<ProductDTO[]> {
+interface HomeCatalog {
+  latest: ProductDTO[];
+  newArrivals: ProductDTO[];
+  specialOffers: ProductDTO[];
+}
+
+async function getHomeCatalog(): Promise<HomeCatalog> {
   try {
     const supabase = createPublicClient();
-    const { data, error } = await supabase
-      .from('products')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(16);
+    const [latestRes, arrivalsRes, offersRes] = await Promise.all([
+      supabase
+        .from('products')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(8),
+      supabase
+        .from('products')
+        .select('*')
+        .eq('is_new_arrival', true)
+        .order('created_at', { ascending: false })
+        .limit(4),
+      supabase
+        .from('products')
+        .select('*')
+        .gt('discount_percent', 0)
+        .order('created_at', { ascending: false })
+        .limit(4),
+    ]);
 
-    if (error) throw error;
-    return ((data as ProductRow[] | null) ?? []).map(mapProduct);
+    if (latestRes.error) throw latestRes.error;
+
+    const latest = ((latestRes.data as ProductRow[] | null) ?? []).map(mapProduct);
+    const taggedArrivals = ((arrivalsRes.data as ProductRow[] | null) ?? []).map(mapProduct);
+    const taggedOffers = ((offersRes.data as ProductRow[] | null) ?? []).map(mapProduct);
+
+    return {
+      latest,
+      newArrivals: (taggedArrivals.length > 0 ? taggedArrivals : latest).slice(0, 4),
+      specialOffers: (taggedOffers.length > 0 ? taggedOffers : latest).slice(0, 4),
+    };
   } catch (error) {
     console.error('Failed to fetch homepage products:', error);
-    return [];
+    return { latest: [], newArrivals: [], specialOffers: [] };
   }
 }
 
 export default async function Home() {
-  const allProducts = await getHomeCatalog();
+  const { latest, newArrivals, specialOffers } = await getHomeCatalog();
 
-  const bestSellers = allProducts.slice(0, 4);
-  const newArrivalMatches = allProducts.filter((p) => p.isNewArrival);
-  const newArrivals = (newArrivalMatches.length > 0 ? newArrivalMatches : allProducts).slice(0, 4);
-  const specialOfferMatches = allProducts.filter((p) => p.discountPercent > 0);
-  const specialOffers = (specialOfferMatches.length > 0 ? specialOfferMatches : allProducts).slice(0, 4);
+  const bestSellers = latest.slice(0, 4);
 
   const categories = [
     { name: 'Eyeglasses', icon: Glasses, href: '/products?category=eyeglasses' },
@@ -282,7 +309,7 @@ export default async function Home() {
             All <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
-        <div className="flex overflow-x-auto pb-2 gap-2.5 sm:gap-3.5 snap-x scrollbar-hide md:grid md:grid-cols-8">
+        <div className="flex overflow-x-auto pb-2 gap-2.5 sm:gap-3.5 snap-x scrollbar-hide md:grid md:grid-cols-4 lg:grid-cols-8">
           {categories.map((category) => {
             const Icon = category.icon;
             return (
@@ -426,8 +453,8 @@ export default async function Home() {
             </div>
           </div>
 
-          {/* Desktop: 4-column grid */}
-          <div className="hidden md:grid md:grid-cols-4 gap-4">
+          {/* Tablet 2x2 & Desktop 4-column grid */}
+          <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {services.map((service) => renderServiceCard(service, `desk-${service.title}`))}
           </div>
         </div>
@@ -477,7 +504,7 @@ export default async function Home() {
         <h3 className="text-lg sm:text-xl font-bold font-heading text-primary mb-4 text-center">
           What Our Customers Say
         </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {testimonials.map((testimonial) => (
             <Card key={testimonial.id} className="p-5 flex flex-col gap-3 border border-gold/25">
               <div className="flex justify-between items-start gap-2">

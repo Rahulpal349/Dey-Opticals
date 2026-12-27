@@ -34,6 +34,7 @@ export interface ProductRow {
   discount_percent: number;
   stock_count: number;
   images: string[];
+  colors?: string[];
   description: string;
   features: string[];
   is_new_arrival: boolean;
@@ -53,6 +54,7 @@ export interface ProductDTO {
   discountPercent: number;
   stockCount: number;
   images: string[];
+  colors: string[];
   description: string;
   features: string[];
   isNewArrival: boolean;

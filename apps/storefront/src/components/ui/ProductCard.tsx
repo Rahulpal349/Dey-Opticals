@@ -142,15 +142,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </div>
 
-        {/* Image Wrapper */}
-        <div className="relative aspect-[4/3] bg-soft overflow-hidden">
+        {/* Image Wrapper — object-contain ensures full product photo displays without cropping */}
+        <div className="relative aspect-[4/3] bg-white overflow-hidden">
           <Image
             src={safeImage}
             alt={name}
             fill
             sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 24vw"
             onLoad={() => setImgLoaded(true)}
-            className={`object-cover group-hover:scale-105 transition-all duration-500 ${
+            className={`object-contain p-1.5 sm:p-2 group-hover:scale-[1.03] transition-all duration-500 ${
               imgLoaded ? 'opacity-100' : 'opacity-0'
             }`}
           />
@@ -225,13 +225,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </button>
             </div>
 
-            <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-soft mb-4 border border-gold/25">
+            <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-white mb-4 border border-gold/25">
               <Image
                 src={safeImage}
                 alt={name}
                 fill
                 sizes="(max-width: 640px) 92vw, 480px"
-                className="object-cover"
+                className="object-contain p-2"
               />
               {discountPercent !== undefined && discountPercent > 0 && (
                 <Badge

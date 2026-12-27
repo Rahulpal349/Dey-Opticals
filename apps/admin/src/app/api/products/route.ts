@@ -2,7 +2,11 @@ import { NextResponse } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { requireAdmin } from '@/lib/auth';
 import { adminProductSchema } from '@/lib/validations';
-import { mapProduct } from '@/shared/lib/mappers';
+import {
+  encodeFeaturesWithColorsFallback,
+  isMissingColorsColumnError,
+  mapProduct,
+} from '@/shared/lib/mappers';
 import type { ProductRow } from '@/shared/types/database';
 
 export const dynamic = 'force-dynamic';
@@ -70,26 +74,44 @@ export async function POST(request: Request) {
         ? Math.round(((data.mrp - data.price) / data.mrp) * 100)
         : 0;
 
+    const basePayload = {
+      name: data.name,
+      slug,
+      brand: data.brand,
+      category: data.category,
+      frame_shape: data.frameShape,
+      price: data.price,
+      mrp: data.mrp,
+      discount_percent: discountPercent,
+      stock_count: data.stockCount,
+      images: data.images,
+      description: data.description,
+      is_new_arrival: data.isNewArrival,
+    };
+
     const supabase = createSupabaseAdminClient();
-    const { data: newProduct, error } = await supabase
+    let { data: newProduct, error } = await supabase
       .from('products')
       .insert({
-        name: data.name,
-        slug,
-        brand: data.brand,
-        category: data.category,
-        frame_shape: data.frameShape,
-        price: data.price,
-        mrp: data.mrp,
-        discount_percent: discountPercent,
-        stock_count: data.stockCount,
-        images: data.images,
-        description: data.description,
+        ...basePayload,
+        colors: data.colors,
         features: data.features,
-        is_new_arrival: data.isNewArrival,
       })
       .select('*')
       .single();
+
+    if (error && isMissingColorsColumnError(error)) {
+      const retry = await supabase
+        .from('products')
+        .insert({
+          ...basePayload,
+          features: encodeFeaturesWithColorsFallback(data.features, data.colors),
+        })
+        .select('*')
+        .single();
+      newProduct = retry.data;
+      error = retry.error;
+    }
 
     if (error) {
       if (error.code === '23505') {

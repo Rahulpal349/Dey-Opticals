@@ -23,7 +23,8 @@ describe('Shared DTO mappers', () => {
       stock_count: 15,
       images: ['https://example.com/1.jpg'],
       description: 'Blue light filter',
-      features: ['TR90'],
+      features: ['TR90', '__color__:Obsidian Black'],
+      colors: ['Classic Gold'],
       is_new_arrival: true,
       created_at: '2026-12-01T00:00:00Z',
       updated_at: '2026-12-01T00:00:00Z',
@@ -34,6 +35,8 @@ describe('Shared DTO mappers', () => {
     expect(product.mrp).toBe(2999);
     expect(product.frameShape).toBe('round');
     expect(product.isNewArrival).toBe(true);
+    expect(product.features).toEqual(['TR90']);
+    expect(product.colors).toEqual(['Classic Gold', 'Obsidian Black']);
 
     const order = mapOrder({
       id: 7,

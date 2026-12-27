@@ -93,15 +93,15 @@ export const Header: React.FC = () => {
             </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
+          {/* Desktop & Tablet Navigation */}
+          <nav className="hidden md:flex items-center gap-3.5 lg:gap-6" aria-label="Primary navigation">
             {navLinks.map((link) => {
               const isCollectionActive = pathname === '/products' && link.name === 'Eyeglasses';
               return (
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap group ${
+                  className={`relative py-1 text-xs lg:text-sm font-medium transition-colors whitespace-nowrap group ${
                     link.isOffer
                       ? 'text-signature font-semibold hover:text-signature/80'
                       : isCollectionActive

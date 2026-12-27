@@ -324,7 +324,7 @@ export const ProductImageUploader: React.FC<ProductImageUploaderProps> = ({
                     fill
                     unoptimized
                     sizes="160px"
-                    className="object-cover"
+                    className="object-contain p-1"
                   />
                 </div>
 

@@ -34,6 +34,10 @@ export const adminProductSchema = z.object({
     .array(z.string().url('Each image must be a valid URL'))
     .min(1, 'At least 1 image is required')
     .max(10, 'You can add up to 10 product images'),
+  colors: z
+    .array(z.string().trim().min(1))
+    .max(12, 'You can configure up to 12 colors')
+    .default([]),
   description: z.string().min(1, 'Description is required'),
   features: z.array(z.string()).default([]),
   isNewArrival: z.boolean().default(false),

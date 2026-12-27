@@ -15,7 +15,74 @@ import type {
   UserDTO,
 } from '../types/database';
 
+export const COLOR_FEATURE_PREFIX = '__color__:';
+
+export function splitFeaturesAndColors(
+  rawFeatures: unknown,
+  rawColors?: unknown
+): { features: string[]; colors: string[] } {
+  const features: string[] = [];
+  const colors: string[] = [];
+  const seenColors = new Set<string>();
+
+  if (Array.isArray(rawColors)) {
+    for (const c of rawColors) {
+      if (typeof c !== 'string') continue;
+      const trimmed = c.trim();
+      if (trimmed && !seenColors.has(trimmed.toLowerCase())) {
+        seenColors.add(trimmed.toLowerCase());
+        colors.push(trimmed);
+      }
+    }
+  }
+
+  if (Array.isArray(rawFeatures)) {
+    for (const f of rawFeatures) {
+      if (typeof f !== 'string') continue;
+      if (f.startsWith(COLOR_FEATURE_PREFIX)) {
+        const colorName = f.slice(COLOR_FEATURE_PREFIX.length).trim();
+        if (colorName && !seenColors.has(colorName.toLowerCase())) {
+          seenColors.add(colorName.toLowerCase());
+          colors.push(colorName);
+        }
+      } else {
+        const trimmed = f.trim();
+        if (trimmed) features.push(trimmed);
+      }
+    }
+  }
+
+  return { features, colors };
+}
+
+export function encodeFeaturesWithColorsFallback(
+  features: string[],
+  colors: string[]
+): string[] {
+  const cleanFeatures = features.filter(
+    (f) => !f.startsWith(COLOR_FEATURE_PREFIX)
+  );
+  const encodedColors = colors
+    .map((c) => c.trim())
+    .filter(Boolean)
+    .map((c) => `${COLOR_FEATURE_PREFIX}${c}`);
+  return [...cleanFeatures, ...encodedColors];
+}
+
+export function isMissingColorsColumnError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const errObj = error as { code?: string; message?: string };
+  const msg = (errObj.message || '').toLowerCase();
+  return (
+    (errObj.code === 'PGRST204' ||
+      errObj.code === '42703' ||
+      msg.includes('column')) &&
+    msg.includes('colors')
+  );
+}
+
 export function mapProduct(row: ProductRow): ProductDTO {
+  const { features, colors } = splitFeaturesAndColors(row.features, row.colors);
   return {
     id: String(row.id),
     name: row.name,
@@ -28,8 +95,9 @@ export function mapProduct(row: ProductRow): ProductDTO {
     discountPercent: Number(row.discount_percent ?? 0),
     stockCount: Number(row.stock_count ?? 0),
     images: Array.isArray(row.images) ? row.images : [],
+    colors,
     description: row.description,
-    features: Array.isArray(row.features) ? row.features : [],
+    features,
     isNewArrival: Boolean(row.is_new_arrival),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
