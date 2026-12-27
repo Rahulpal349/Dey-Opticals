@@ -208,8 +208,8 @@ function ProductsCatalog() {
     <div className="container mx-auto px-3 sm:px-4 md:px-6 py-5 sm:py-8 min-h-screen animate-fade-in">
       {/* Header + Search + Controls */}
       <div className="flex flex-col gap-3.5 mb-5 sm:mb-7">
-        <div className="flex justify-between items-center gap-3">
-          <div>
+        <div className="flex flex-wrap sm:flex-nowrap justify-between items-center gap-2.5 sm:gap-3">
+          <div className="min-w-0">
             <div className="red-accent-bar mb-1.5" />
             <h1 className="text-2xl sm:text-3xl font-bold font-heading text-primary">
               Our Collection
@@ -219,9 +219,9 @@ function ProductsCatalog() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-end min-w-0">
             <select
-              className="liquid-glass rounded-xl px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-primary border border-gold/30 focus:outline-none focus:ring-2 focus:ring-signature/20"
+              className="flex-1 sm:flex-initial min-w-0 max-w-full liquid-glass rounded-xl px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-primary border border-gold/30 focus:outline-none focus:ring-2 focus:ring-signature/20"
               value={sort}
               onChange={(e) => {
                 const nextSort = e.target.value;
@@ -239,7 +239,7 @@ function ProductsCatalog() {
             <Button
               variant="outline"
               size="sm"
-              className="md:hidden flex items-center gap-1.5 rounded-xl"
+              className="md:hidden shrink-0 flex items-center gap-1.5 rounded-xl"
               onClick={() => setMobileFiltersOpen(true)}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />

@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import { Search, Heart, X, ArrowRight } from 'lucide-react';
 import { useStore } from '@/store/useStore';
+import { createClient } from '@/lib/supabase/client';
 
 export const Header: React.FC = () => {
   const router = useRouter();
@@ -18,16 +19,31 @@ export const Header: React.FC = () => {
 
   useEffect(() => {
     setMounted(true);
-    fetch('/api/auth/me')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.authenticated) {
-          setUser(data.user);
-        } else {
+    const syncSession = async () => {
+      try {
+        const supabase = createClient();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        if (!session) {
           setUser(null);
+          return;
         }
-      })
-      .catch(() => {});
+
+        const res = await fetch('/api/auth/me');
+        if (!res.ok) {
+          setUser(null);
+          return;
+        }
+        const data = await res.json();
+        setUser(data.authenticated ? data.user : null);
+      } catch {
+        setUser(null);
+      }
+    };
+
+    void syncSession();
   }, [setUser]);
 
   useEffect(() => {
