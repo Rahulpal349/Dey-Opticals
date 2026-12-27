@@ -56,11 +56,16 @@ export async function POST(request: Request) {
     if (error) {
       const msg = error.message || 'Unable to create account';
       const lower = msg.toLowerCase();
-      const status = lower.includes('already')
-        ? 409
-        : lower.includes('rate limit')
-        ? 429
-        : 400;
+      if (lower.includes('rate limit')) {
+        return NextResponse.json(
+          {
+            error:
+              'Confirmation email limit reached temporarily. Please try again in a few minutes.',
+          },
+          { status: 429 }
+        );
+      }
+      const status = lower.includes('already') ? 409 : 400;
       return NextResponse.json({ error: msg }, { status });
     }
 
