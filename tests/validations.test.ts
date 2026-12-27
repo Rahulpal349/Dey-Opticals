@@ -123,6 +123,40 @@ describe('Admin validation schemas', () => {
 
     expect(
       adminProductSchema.safeParse({
+        name: 'Ten Image Gallery',
+        brand: 'Ray-Ban',
+        category: 'sunglasses',
+        frameShape: 'aviator',
+        price: 8500,
+        mrp: 10500,
+        stockCount: 10,
+        images: Array.from(
+          { length: 10 },
+          (_, i) => `https://example.com/${i + 1}.webp`
+        ),
+        description: 'Up to 10 images allowed',
+      }).success
+    ).toBe(true);
+
+    expect(
+      adminProductSchema.safeParse({
+        name: 'Eleven Image Overflow',
+        brand: 'Ray-Ban',
+        category: 'sunglasses',
+        frameShape: 'aviator',
+        price: 8500,
+        mrp: 10500,
+        stockCount: 10,
+        images: Array.from(
+          { length: 11 },
+          (_, i) => `https://example.com/${i + 1}.webp`
+        ),
+        description: 'Rejects more than 10 images',
+      }).success
+    ).toBe(false);
+
+    expect(
+      adminProductSchema.safeParse({
         name: 'Bad Product',
         brand: 'X',
         category: 'sunglasses',

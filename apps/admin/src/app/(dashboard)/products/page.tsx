@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Search, Plus, Edit2, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { ProductImageUploader } from '@/components/products/ProductImageUploader';
 import toast from 'react-hot-toast';
 import type { ProductDTO } from '@/shared/types/database';
 
@@ -15,6 +16,7 @@ export default function AdminProductsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(false);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -24,7 +26,7 @@ export default function AdminProductsPage() {
     price: '',
     mrp: '',
     stockCount: '',
-    images: [''],
+    images: [] as string[],
     description: '',
     featuresText: '',
     isNewArrival: false,
@@ -58,6 +60,7 @@ export default function AdminProductsPage() {
 
   const openAddModal = () => {
     setEditingId(null);
+    setUploadingImages(false);
     setFormData({
       name: '',
       brand: '',
@@ -66,7 +69,7 @@ export default function AdminProductsPage() {
       price: '',
       mrp: '',
       stockCount: '',
-      images: [''],
+      images: [],
       description: '',
       featuresText: '',
       isNewArrival: false,
@@ -76,6 +79,7 @@ export default function AdminProductsPage() {
 
   const openEditModal = (product: ProductDTO) => {
     setEditingId(product.id);
+    setUploadingImages(false);
     setFormData({
       name: product.name,
       brand: product.brand || '',
@@ -84,7 +88,7 @@ export default function AdminProductsPage() {
       price: product.price.toString(),
       mrp: product.mrp.toString(),
       stockCount: product.stockCount.toString(),
-      images: product.images && product.images.length > 0 ? product.images : [''],
+      images: product.images && product.images.length > 0 ? [...product.images] : [],
       description: product.description || '',
       featuresText: (product.features ?? []).join(', '),
       isNewArrival: Boolean(product.isNewArrival),
@@ -107,6 +111,25 @@ export default function AdminProductsPage() {
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploadingImages) {
+      toast.error('Please wait for image uploads to finish');
+      return;
+    }
+
+    const cleanImages = formData.images
+      .map((img) => img.trim())
+      .filter(Boolean);
+
+    if (cleanImages.length === 0) {
+      toast.error('Please upload at least 1 product image');
+      return;
+    }
+
+    if (cleanImages.length > 10) {
+      toast.error('You can upload up to 10 product images');
+      return;
+    }
+
     setSubmitting(true);
 
     const payload = {
@@ -117,7 +140,7 @@ export default function AdminProductsPage() {
       price: Number(formData.price),
       mrp: Number(formData.mrp),
       stockCount: Number(formData.stockCount),
-      images: formData.images.filter((img) => img && img.trim() !== ''),
+      images: cleanImages,
       description: formData.description,
       features: formData.featuresText
         .split(',')
@@ -419,27 +442,17 @@ export default function AdminProductsPage() {
                   </label>
                 </div>
 
-                <div className="space-y-2 md:col-span-2">
-                  <label className="text-sm font-medium">
-                    Product Images (At least 1 required, up to 5)
-                  </label>
-                  <div className="grid grid-cols-1 gap-2">
-                    {[0, 1, 2, 3, 4].map((index) => (
-                      <input
-                        key={index}
-                        required={index === 0}
-                        type="url"
-                        placeholder={`Image URL ${index + 1}`}
-                        value={formData.images[index] || ''}
-                        onChange={(e) => {
-                          const newImages = [...formData.images];
-                          newImages[index] = e.target.value;
-                          setFormData({ ...formData, images: newImages });
-                        }}
-                        className="w-full border rounded-lg px-3 py-2"
-                      />
-                    ))}
-                  </div>
+                <div className="md:col-span-2">
+                  <ProductImageUploader
+                    images={formData.images}
+                    onUploadingChange={setUploadingImages}
+                    onImagesChange={(updater) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        images: updater(prev.images),
+                      }))
+                    }
+                  />
                 </div>
 
                 <div className="space-y-2 md:col-span-2">
@@ -479,8 +492,10 @@ export default function AdminProductsPage() {
                 >
                   Cancel
                 </Button>
-                <Button type="submit" disabled={submitting}>
-                  {submitting
+                <Button type="submit" disabled={submitting || uploadingImages}>
+                  {uploadingImages
+                    ? 'Uploading Images...'
+                    : submitting
                     ? 'Saving...'
                     : editingId
                     ? 'Save Changes'

@@ -30,7 +30,10 @@ export const adminProductSchema = z.object({
   price: z.number().min(0, 'Price must be 0 or greater'),
   mrp: z.number().min(0, 'MRP must be 0 or greater'),
   stockCount: z.number().int().min(0, 'Stock count cannot be negative'),
-  images: z.array(z.string().url('Each image must be a valid URL')).min(1, 'At least 1 image is required'),
+  images: z
+    .array(z.string().url('Each image must be a valid URL'))
+    .min(1, 'At least 1 image is required')
+    .max(10, 'You can add up to 10 product images'),
   description: z.string().min(1, 'Description is required'),
   features: z.array(z.string()).default([]),
   isNewArrival: z.boolean().default(false),
