@@ -59,9 +59,17 @@ export async function POST(request: Request) {
       throw orderError;
     }
 
-    const items = Array.isArray(orderData.items) ? orderData.items : [];
+    const items: Array<{
+      productId?: string | number;
+      id?: string | number;
+      name: string;
+      image?: string;
+      price: number;
+      quantity: number;
+      slug?: string;
+    }> = Array.isArray(orderData.items) ? orderData.items : [];
     if (items.length > 0) {
-      const orderItemsPayload = items.map((item: any) => {
+      const orderItemsPayload = items.map((item) => {
         const parsedProductId = Number(item.productId ?? item.id);
         return {
           order_id: savedOrder.id,

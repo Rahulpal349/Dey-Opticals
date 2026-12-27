@@ -12,6 +12,8 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { mapProduct } from '@/shared/lib/mappers';
 import type { ProductRow } from '@/shared/types/database';
 
+export const dynamic = 'force-dynamic';
+
 async function getNewArrivals() {
   try {
     const supabase = createPublicClient();
@@ -137,7 +139,7 @@ export default async function Home() {
           <Link href="/products" className="text-accent font-medium hover:underline">View All</Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {newArrivals.map((product: any) => (
+          {newArrivals.map((product) => (
             <Link href={`/products/${product.slug}`} key={product.id} className="cursor-pointer group">
               <ProductCard
                 id={product.id}
