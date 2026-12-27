@@ -6,21 +6,31 @@ import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
-interface HeroSlide {
+interface TextSlide {
+  kind: 'text';
   id: string;
-  eyebrow?: string;
+  eyebrow: string;
   title: string;
-  subtitle?: string;
+  subtitle: string;
   image: string;
-  primaryCta?: { label: string; href: string };
-  secondaryCta?: { label: string; href: string };
-  desktopImage?: string;
-  desktopHref?: string;
-  desktopOnly?: boolean;
+  primaryCta: { label: string; href: string };
+  secondaryCta: { label: string; href: string };
 }
+
+interface ArtworkSlide {
+  kind: 'artwork';
+  id: string;
+  title: string;
+  mobileImage: string;
+  desktopImage: string;
+  href: string;
+}
+
+type HeroSlide = TextSlide | ArtworkSlide;
 
 const HERO_SLIDES: HeroSlide[] = [
   {
+    kind: 'text',
     id: 'collection-2026',
     eyebrow: 'New Collection 2026',
     title: 'Clear Vision, Stylish Frames',
@@ -30,34 +40,28 @@ const HERO_SLIDES: HeroSlide[] = [
     secondaryCta: { label: 'Book Eye Test', href: '/home-eye-test' },
   },
   {
-    id: 'blue-block',
-    eyebrow: 'Digital Eye Protection',
-    title: 'Blue Block Pro Lenses',
-    subtitle: 'Featherlight TR90 and titanium frames built to cut screen strain.',
-    image: '/banner2.jpg',
-    primaryCta: { label: 'Computer Glasses', href: '/products?category=computer-glasses' },
-    secondaryCta: { label: 'Explore Offers', href: '/products?offer=true' },
+    kind: 'artwork',
+    id: 'brand-showcase',
+    title: 'Dey Opticals — Clear Vision, Brighter Tomorrow',
+    mobileImage: '/banner-mobile-2.webp',
     desktopImage: '/banner-desktop-2.webp',
-    desktopHref: '/products',
+    href: '/products',
   },
   {
-    id: 'sun-edit',
-    eyebrow: '100% UV Protection',
-    title: 'Signature Sun Edit',
-    subtitle: 'Polarized aviators and timeless wayfarers ready for bright days.',
-    image: '/banner3.jpg',
-    primaryCta: { label: 'Shop Sunglasses', href: '/products?category=sunglasses' },
-    secondaryCta: { label: 'Visit Store', href: '/contact' },
+    kind: 'artwork',
+    id: 'eyewear-collection-showcase',
+    title: 'Dey Opticals — Complete Eyewear & Lens Collection',
+    mobileImage: '/banner-mobile-3.webp',
     desktopImage: '/banner-desktop-3.webp',
-    desktopHref: '/products',
+    href: '/products',
   },
   {
-    id: 'desktop-showcase',
-    title: 'Dey Opticals — Complete Eyewear Showcase',
-    image: '/banner-desktop-4.webp',
+    kind: 'artwork',
+    id: 'lifestyle-showcase',
+    title: 'Dey Opticals — Premium Eyewear for Every Lifestyle',
+    mobileImage: '/banner-mobile-4.webp',
     desktopImage: '/banner-desktop-4.webp',
-    desktopHref: '/products',
-    desktopOnly: true,
+    href: '/products',
   },
 ];
 
@@ -95,34 +99,33 @@ export const HomeHeroCarousel: React.FC = () => {
           {HERO_SLIDES.map((slide, idx) => (
             <div
               key={slide.id}
-              className={`relative w-full shrink-0 snap-start min-h-[340px] sm:min-h-[420px] md:min-h-0 md:aspect-[127/55] items-end sm:items-center ${
-                slide.desktopOnly ? 'hidden md:flex' : 'flex'
-              }`}
+              className="relative w-full shrink-0 snap-start aspect-square md:aspect-[127/55] flex items-end sm:items-center"
             >
-              {/* Desktop Artwork Banner for slides 2, 3, 4 */}
-              {slide.desktopImage && (
+              {slide.kind === 'artwork' ? (
                 <Link
-                  href={slide.desktopHref || '/products'}
+                  href={slide.href}
                   aria-label={slide.title}
-                  className="hidden md:block relative w-full h-full group overflow-hidden"
+                  className="relative block w-full h-full group overflow-hidden"
                 >
+                  <Image
+                    src={slide.mobileImage}
+                    alt={slide.title}
+                    fill
+                    loading="eager"
+                    sizes="(max-width: 767px) 96vw, 1px"
+                    className="object-cover md:hidden"
+                  />
                   <Image
                     src={slide.desktopImage}
                     alt={slide.title}
                     fill
+                    loading="eager"
                     sizes="(max-width: 1280px) 96vw, 1280px"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.01]"
+                    className="hidden md:block object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                   />
                 </Link>
-              )}
-
-              {/* Standard Hero Slide (always Slide 1, and mobile view for Slides 2 & 3) */}
-              {!slide.desktopOnly && (
-                <div
-                  className={`relative w-full h-full min-h-[340px] sm:min-h-[420px] md:min-h-0 flex items-end sm:items-center ${
-                    slide.desktopImage ? 'md:hidden' : ''
-                  }`}
-                >
+              ) : (
+                <div className="relative w-full h-full flex items-end sm:items-center">
                   <Image
                     src={slide.image}
                     alt={slide.title}
@@ -133,48 +136,38 @@ export const HomeHeroCarousel: React.FC = () => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/55 to-primary/15 sm:bg-gradient-to-r sm:from-primary/92 sm:via-primary/58 sm:to-transparent" />
 
-                  <div className="relative z-10 w-full p-5 sm:p-10 md:px-14 md:py-8 lg:p-14 pb-11 sm:pb-12">
+                  <div className="relative z-10 w-full p-4 pb-10 sm:p-10 md:px-14 md:py-8 lg:p-14 sm:pb-12">
                     <div className="max-w-xl">
-                      {slide.eyebrow && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass-dark text-gold text-[11px] sm:text-xs font-semibold uppercase tracking-wider mb-3">
-                          <Sparkles className="w-3.5 h-3.5" />
-                          {slide.eyebrow}
-                        </span>
-                      )}
-                      <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold font-heading text-white mb-2.5 sm:mb-4 leading-tight">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass-dark text-gold text-[10px] sm:text-xs font-semibold uppercase tracking-wider mb-2 sm:mb-3">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        {slide.eyebrow}
+                      </span>
+                      <h1 className="text-xl sm:text-4xl lg:text-5xl font-bold font-heading text-white mb-1.5 sm:mb-4 leading-tight">
                         {slide.title}
                       </h1>
-                      {slide.subtitle && (
-                        <p className="text-xs sm:text-base md:text-lg text-white/85 mb-5 sm:mb-6 max-w-md">
-                          {slide.subtitle}
-                        </p>
-                      )}
-                      {(slide.primaryCta || slide.secondaryCta) && (
-                        <div className="flex flex-wrap gap-2.5 sm:gap-3">
-                          {slide.primaryCta && (
-                            <Link href={slide.primaryCta.href}>
-                              <Button
-                                variant="promo"
-                                size="md"
-                                className="font-semibold px-5 sm:px-7 rounded-full"
-                              >
-                                {slide.primaryCta.label}
-                              </Button>
-                            </Link>
-                          )}
-                          {slide.secondaryCta && (
-                            <Link href={slide.secondaryCta.href}>
-                              <Button
-                                variant="outline"
-                                size="md"
-                                className="font-semibold px-4 sm:px-6 rounded-full bg-white/15 text-white border-white/60 hover:bg-white hover:text-primary backdrop-blur-md"
-                              >
-                                {slide.secondaryCta.label}
-                              </Button>
-                            </Link>
-                          )}
-                        </div>
-                      )}
+                      <p className="text-xs sm:text-base md:text-lg text-white/85 mb-4 sm:mb-6 max-w-md">
+                        {slide.subtitle}
+                      </p>
+                      <div className="flex flex-wrap gap-2 sm:gap-3">
+                        <Link href={slide.primaryCta.href}>
+                          <Button
+                            variant="promo"
+                            size="sm"
+                            className="sm:h-10 sm:px-7 font-semibold px-4 rounded-full"
+                          >
+                            {slide.primaryCta.label}
+                          </Button>
+                        </Link>
+                        <Link href={slide.secondaryCta.href}>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="sm:h-10 sm:px-6 font-semibold px-4 rounded-full bg-white/15 text-white border-white/60 hover:bg-white hover:text-primary backdrop-blur-md"
+                          >
+                            {slide.secondaryCta.label}
+                          </Button>
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -202,15 +195,15 @@ export const HomeHeroCarousel: React.FC = () => {
         </button>
 
         {/* Slide Indicators */}
-        <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full liquid-glass-dark">
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full liquid-glass-dark">
           {HERO_SLIDES.map((slide, idx) => (
             <button
               key={slide.id}
               type="button"
               onClick={() => scrollToSlide(idx)}
               className={`h-1.5 rounded-full transition-all ${
-                slide.desktopOnly ? 'hidden md:block' : ''
-              } ${activeIndex === idx ? 'w-6 bg-signature' : 'w-1.5 bg-white/50'}`}
+                activeIndex === idx ? 'w-6 bg-signature' : 'w-1.5 bg-white/50'
+              }`}
               aria-label={`View banner ${idx + 1}`}
             />
           ))}
