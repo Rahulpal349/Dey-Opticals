@@ -434,19 +434,14 @@ export default async function Home() {
 
         {/* Customer Gallery */}
         <div className="mb-8">
-          <div className="flex items-end justify-between gap-3 mb-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-gold">
-                Happy Eyewear Family
-              </p>
-              <div className="red-accent-bar my-1.5" />
-              <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary">
-                Customer Gallery
-              </h2>
-            </div>
-            <span className="text-xs sm:text-sm font-medium text-muted">
-              {customerGallery.length} Verified Looks
-            </span>
+          <div className="mb-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-gold">
+              Happy Eyewear Family
+            </p>
+            <div className="red-accent-bar my-1.5" />
+            <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary">
+              Customer Gallery
+            </h2>
           </div>
 
           <div className="liquid-glass rounded-3xl p-3 sm:p-4 border border-gold/25 overflow-hidden">
