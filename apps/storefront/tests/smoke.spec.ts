@@ -4,7 +4,7 @@ test.describe('Storefront Smoke & Responsive Navigation Tests', () => {
   test('Home page renders key mobile-first sections and navigation', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveTitle(/Dey Opticals/);
-    await expect(page.locator('text=Clear Vision, Stylish Frames')).toBeVisible();
+    await expect(page.locator('button[aria-label="View banner 1"]')).toBeVisible();
     await expect(page.locator('text=Shop by Category')).toBeVisible();
     await expect(page.locator('text=Popular Frame Shapes')).toBeVisible();
   });

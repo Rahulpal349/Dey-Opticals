@@ -3,22 +3,9 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-interface TextSlide {
-  kind: 'text';
-  id: string;
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-  image: string;
-  primaryCta: { label: string; href: string };
-  secondaryCta: { label: string; href: string };
-}
-
-interface ArtworkSlide {
-  kind: 'artwork';
+interface HeroSlide {
   id: string;
   title: string;
   mobileImage: string;
@@ -26,29 +13,22 @@ interface ArtworkSlide {
   href: string;
 }
 
-type HeroSlide = TextSlide | ArtworkSlide;
-
 const HERO_SLIDES: HeroSlide[] = [
   {
-    kind: 'text',
     id: 'collection-2026',
-    eyebrow: 'New Collection 2026',
-    title: 'Clear Vision, Stylish Frames',
-    subtitle: 'Handpicked eyeglasses and sunglasses crafted for everyday clarity.',
-    image: '/banner1.jpg',
-    primaryCta: { label: 'Shop Now', href: '/products' },
-    secondaryCta: { label: 'Book Eye Test', href: '/home-eye-test' },
+    title: 'Dey Opticals — Clear Vision, Brighter Tomorrow',
+    mobileImage: '/banner1.jpg',
+    desktopImage: '/banner1.jpg',
+    href: '/products',
   },
   {
-    kind: 'artwork',
     id: 'brand-showcase',
-    title: 'Dey Opticals — Clear Vision, Brighter Tomorrow',
+    title: 'Dey Opticals — Trusted Optical Store',
     mobileImage: '/banner-mobile-2.webp',
     desktopImage: '/banner-desktop-2.webp',
     href: '/products',
   },
   {
-    kind: 'artwork',
     id: 'eyewear-collection-showcase',
     title: 'Dey Opticals — Complete Eyewear & Lens Collection',
     mobileImage: '/banner-mobile-3.webp',
@@ -56,7 +36,6 @@ const HERO_SLIDES: HeroSlide[] = [
     href: '/products',
   },
   {
-    kind: 'artwork',
     id: 'lifestyle-showcase',
     title: 'Dey Opticals — Premium Eyewear for Every Lifestyle',
     mobileImage: '/banner-mobile-4.webp',
@@ -96,84 +75,51 @@ export const HomeHeroCarousel: React.FC = () => {
           onScroll={handleScroll}
           className="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide"
         >
-          {HERO_SLIDES.map((slide, idx) => (
-            <div
-              key={slide.id}
-              className="relative w-full shrink-0 snap-start aspect-square md:aspect-[127/55] flex items-end sm:items-center"
-            >
-              {slide.kind === 'artwork' ? (
+          {HERO_SLIDES.map((slide, idx) => {
+            const sameArtwork = slide.mobileImage === slide.desktopImage;
+            return (
+              <div
+                key={slide.id}
+                className="relative w-full shrink-0 snap-start aspect-square md:aspect-[127/55] flex items-center"
+              >
                 <Link
                   href={slide.href}
                   aria-label={slide.title}
                   className="relative block w-full h-full group overflow-hidden"
                 >
-                  <Image
-                    src={slide.mobileImage}
-                    alt={slide.title}
-                    fill
-                    loading="eager"
-                    sizes="(max-width: 767px) 96vw, 1px"
-                    className="object-cover md:hidden"
-                  />
-                  <Image
-                    src={slide.desktopImage}
-                    alt={slide.title}
-                    fill
-                    loading="eager"
-                    sizes="(max-width: 1280px) 96vw, 1280px"
-                    className="hidden md:block object-cover transition-transform duration-500 group-hover:scale-[1.01]"
-                  />
+                  {sameArtwork ? (
+                    <Image
+                      src={slide.desktopImage}
+                      alt={slide.title}
+                      fill
+                      priority={idx === 0}
+                      sizes="(max-width: 1280px) 96vw, 1280px"
+                      className="object-contain bg-soft md:object-cover transition-transform duration-500 group-hover:scale-[1.01]"
+                    />
+                  ) : (
+                    <>
+                      <Image
+                        src={slide.mobileImage}
+                        alt={slide.title}
+                        fill
+                        loading="eager"
+                        sizes="(max-width: 767px) 96vw, 1px"
+                        className="object-cover md:hidden"
+                      />
+                      <Image
+                        src={slide.desktopImage}
+                        alt={slide.title}
+                        fill
+                        loading="eager"
+                        sizes="(max-width: 1280px) 96vw, 1280px"
+                        className="hidden md:block object-cover transition-transform duration-500 group-hover:scale-[1.01]"
+                      />
+                    </>
+                  )}
                 </Link>
-              ) : (
-                <div className="relative w-full h-full flex items-end sm:items-center">
-                  <Image
-                    src={slide.image}
-                    alt={slide.title}
-                    fill
-                    priority={idx === 0}
-                    sizes="(max-width: 768px) 96vw, 1280px"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/55 to-primary/15 sm:bg-gradient-to-r sm:from-primary/92 sm:via-primary/58 sm:to-transparent" />
-
-                  <div className="relative z-10 w-full p-4 pb-10 sm:p-10 md:px-14 md:py-8 lg:p-14 sm:pb-12">
-                    <div className="max-w-xl">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass-dark text-gold text-[10px] sm:text-xs font-semibold uppercase tracking-wider mb-2 sm:mb-3">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        {slide.eyebrow}
-                      </span>
-                      <h1 className="text-xl sm:text-4xl lg:text-5xl font-bold font-heading text-white mb-1.5 sm:mb-4 leading-tight">
-                        {slide.title}
-                      </h1>
-                      <p className="text-xs sm:text-base md:text-lg text-white/85 mb-4 sm:mb-6 max-w-md">
-                        {slide.subtitle}
-                      </p>
-                      <div className="flex flex-wrap gap-2 sm:gap-3">
-                        <Link href={slide.primaryCta.href}>
-                          <Button
-                            variant="promo"
-                            size="sm"
-                            className="sm:h-10 sm:px-7 font-semibold px-4 rounded-full"
-                          >
-                            {slide.primaryCta.label}
-                          </Button>
-                        </Link>
-                        <Link href={slide.secondaryCta.href}>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="sm:h-10 sm:px-6 font-semibold px-4 rounded-full bg-white/15 text-white border-white/60 hover:bg-white hover:text-primary backdrop-blur-md"
-                          >
-                            {slide.secondaryCta.label}
-                          </Button>
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
 
         {/* Desktop Arrows */}

@@ -277,6 +277,9 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }}
       />
+      <h1 className="sr-only">
+        Dey Opticals — Eyeglasses, Sunglasses, Contact Lenses and Eye Care
+      </h1>
       {/* 2. Hero Promotional Banner (Swipeable Carousel) */}
       <HomeHeroCarousel />
 
