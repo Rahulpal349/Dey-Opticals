@@ -156,6 +156,56 @@ export default async function Home() {
     },
   ];
 
+  const renderServiceCard = (
+    service: (typeof services)[number],
+    key: string,
+    compact = false,
+    tabIndex?: number
+  ) => {
+    const Icon = service.icon;
+    const external = service.href.startsWith('http') || service.href.startsWith('tel:');
+    const cardBody = (
+      <div
+        className={`${
+          compact ? 'w-[154px] p-3.5' : 'p-4 hover:bg-white/15 hover:border-gold/45'
+        } h-full flex flex-col items-center text-center rounded-2xl bg-white/10 active:bg-white/20 border border-gold/25 transition-all`}
+      >
+        <Icon
+          className={`${compact ? 'w-6 h-6 mb-2' : 'w-7 h-7 mb-2.5'} text-gold shrink-0`}
+          strokeWidth={1.7}
+        />
+        <span className={`${compact ? 'text-xs' : 'text-sm'} font-semibold text-white mb-1`}>
+          {service.title}
+        </span>
+        <span className={`${compact ? 'text-[11px] leading-snug' : 'text-xs'} text-white/80`}>
+          {service.desc}
+        </span>
+      </div>
+    );
+
+    return external ? (
+      <a
+        key={key}
+        href={service.href}
+        target={service.href.startsWith('http') ? '_blank' : undefined}
+        rel={service.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+        tabIndex={tabIndex}
+        className={compact ? 'shrink-0' : undefined}
+      >
+        {cardBody}
+      </a>
+    ) : (
+      <Link
+        key={key}
+        href={service.href}
+        tabIndex={tabIndex}
+        className={compact ? 'shrink-0' : undefined}
+      >
+        {cardBody}
+      </Link>
+    );
+  };
+
   const renderProductGrid = (items: ProductDTO[], emptyLabel: string) => {
     if (items.length === 0) {
       return (
@@ -387,7 +437,7 @@ export default async function Home() {
 
       {/* 9. Special Offers */}
       <section className="py-6 sm:py-10 container mx-auto px-3 sm:px-4 md:px-6">
-        <div className="liquid-glass-dark rounded-3xl p-5 sm:p-8 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-primary liquid-glass-dark rounded-3xl p-5 sm:p-8 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 text-gold text-xs font-semibold uppercase tracking-wider mb-1.5">
               <Sparkles className="w-3.5 h-3.5" /> Limited Time Deals
@@ -415,36 +465,36 @@ export default async function Home() {
       {/* 10. At Your Service & Customer Testimonials */}
       <section className="py-8 sm:py-12 container mx-auto px-3 sm:px-4 md:px-6">
         {/* At Your Service */}
-        <div className="liquid-glass-dark rounded-3xl p-5 sm:p-8 text-white mb-8">
-          <h3 className="text-lg sm:text-xl font-bold font-heading mb-4 text-center">
+        <div className="bg-primary liquid-glass-dark rounded-3xl p-5 sm:p-8 text-white mb-8">
+          <h3 className="text-lg sm:text-xl font-bold font-heading mb-4 text-center text-white">
             At Your Service
           </h3>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {services.map((service) => {
-              const Icon = service.icon;
-              const external = service.href.startsWith('http') || service.href.startsWith('tel:');
-              const content = (
-                <div className="h-full flex flex-col items-center text-center p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-gold/20 hover:border-gold/45 transition-all">
-                  <Icon className="w-7 h-7 text-gold mb-2.5" strokeWidth={1.6} />
-                  <span className="text-sm font-semibold mb-1">{service.title}</span>
-                  <span className="text-[11px] sm:text-xs text-white/75">{service.desc}</span>
-                </div>
-              );
-              return external ? (
-                <a
-                  key={service.title}
-                  href={service.href}
-                  target={service.href.startsWith('http') ? '_blank' : undefined}
-                  rel={service.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+
+          {/* Mobile: Continuous single-row moving marquee */}
+          <div className="md:hidden overflow-hidden">
+            <div className="flex w-max animate-marquee hover:[animation-play-state:paused] active:[animation-play-state:paused]">
+              {[0, 1].map((dupIndex) => (
+                <div
+                  key={dupIndex}
+                  aria-hidden={dupIndex === 1 || undefined}
+                  className="flex gap-3 pr-3 shrink-0"
                 >
-                  {content}
-                </a>
-              ) : (
-                <Link key={service.title} href={service.href}>
-                  {content}
-                </Link>
-              );
-            })}
+                  {services.map((service) =>
+                    renderServiceCard(
+                      service,
+                      `${dupIndex}-${service.title}`,
+                      true,
+                      dupIndex === 1 ? -1 : undefined
+                    )
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Desktop: 4-column grid */}
+          <div className="hidden md:grid md:grid-cols-4 gap-4">
+            {services.map((service) => renderServiceCard(service, `desk-${service.title}`))}
           </div>
         </div>
 

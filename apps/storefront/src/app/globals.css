@@ -32,9 +32,9 @@
     color: var(--text-primary);
     background-color: var(--surface-ivory);
     background-image:
-      radial-gradient(at 0% 0%, rgba(var(--brand-gold-rgb), 0.11) 0px, transparent 52%),
-      radial-gradient(at 100% 8%, rgba(var(--brand-navy-rgb), 0.05) 0px, transparent 48%),
-      radial-gradient(at 50% 95%, rgba(var(--surface-grey-rgb), 0.7) 0px, transparent 58%);
+      radial-gradient(at 0% 0%, rgb(var(--brand-gold-rgb) / 0.11) 0px, transparent 52%),
+      radial-gradient(at 100% 8%, rgb(var(--brand-navy-rgb) / 0.05) 0px, transparent 48%),
+      radial-gradient(at 50% 95%, rgb(var(--surface-grey-rgb) / 0.7) 0px, transparent 58%);
     background-attachment: fixed;
     overflow-x: hidden;
   }
@@ -42,71 +42,75 @@
 
 @layer components {
   .liquid-glass {
-    background: linear-gradient(
+    background-color: rgb(var(--surface-white-rgb) / 0.85);
+    background-image: linear-gradient(
       145deg,
-      rgba(var(--surface-white-rgb), 0.9) 0%,
-      rgba(var(--surface-ivory-rgb), 0.76) 100%
+      rgb(var(--surface-white-rgb) / 0.92) 0%,
+      rgb(var(--surface-ivory-rgb) / 0.78) 100%
     );
     backdrop-filter: blur(18px) saturate(170%);
     -webkit-backdrop-filter: blur(18px) saturate(170%);
-    border: 1px solid rgba(var(--surface-white-rgb), 0.88);
+    border: 1px solid rgb(var(--surface-white-rgb) / 0.9);
     box-shadow:
-      0 8px 28px rgba(var(--brand-navy-rgb), 0.06),
-      inset 0 1px 0 rgba(var(--surface-white-rgb), 0.92);
+      0 8px 28px rgb(var(--brand-navy-rgb) / 0.06),
+      inset 0 1px 0 rgb(var(--surface-white-rgb) / 0.94);
   }
 
   .liquid-glass-strong {
-    background: linear-gradient(
+    background-color: rgb(var(--surface-white-rgb) / 0.92);
+    background-image: linear-gradient(
       180deg,
-      rgba(var(--surface-white-rgb), 0.94) 0%,
-      rgba(var(--surface-ivory-rgb), 0.85) 100%
+      rgb(var(--surface-white-rgb) / 0.95) 0%,
+      rgb(var(--surface-ivory-rgb) / 0.86) 100%
     );
     backdrop-filter: blur(24px) saturate(185%);
     -webkit-backdrop-filter: blur(24px) saturate(185%);
-    border: 1px solid rgba(var(--brand-gold-rgb), 0.34);
+    border: 1px solid rgb(var(--brand-gold-rgb) / 0.36);
     box-shadow:
-      0 14px 40px rgba(var(--brand-navy-rgb), 0.14),
-      0 2px 10px rgba(var(--brand-navy-rgb), 0.06),
-      inset 0 1px 0 rgba(var(--surface-white-rgb), 0.96);
+      0 14px 40px rgb(var(--brand-navy-rgb) / 0.14),
+      0 2px 10px rgb(var(--brand-navy-rgb) / 0.06),
+      inset 0 1px 0 rgb(var(--surface-white-rgb) / 0.96);
   }
 
   .liquid-glass-nav {
-    background: linear-gradient(
+    background-color: rgb(var(--surface-white-rgb) / 0.92);
+    background-image: linear-gradient(
       180deg,
-      rgba(var(--surface-white-rgb), 0.93) 0%,
-      rgba(var(--surface-ivory-rgb), 0.86) 100%
+      rgb(var(--surface-white-rgb) / 0.94) 0%,
+      rgb(var(--surface-ivory-rgb) / 0.88) 100%
     );
     backdrop-filter: blur(26px) saturate(190%);
     -webkit-backdrop-filter: blur(26px) saturate(190%);
-    border: 1px solid rgba(var(--brand-gold-rgb), 0.45);
+    border: 1px solid rgb(var(--brand-gold-rgb) / 0.48);
     box-shadow:
-      0 12px 36px rgba(var(--brand-navy-rgb), 0.16),
-      0 2px 8px rgba(var(--brand-navy-rgb), 0.07),
-      inset 0 1px 0 rgba(var(--surface-white-rgb), 0.96);
+      0 12px 36px rgb(var(--brand-navy-rgb) / 0.16),
+      0 2px 8px rgb(var(--brand-navy-rgb) / 0.07),
+      inset 0 1px 0 rgb(var(--surface-white-rgb) / 0.96);
   }
 
   .liquid-glass-dark {
-    background: linear-gradient(
+    background-color: var(--brand-navy);
+    background-image: linear-gradient(
       145deg,
-      rgba(var(--brand-navy-rgb), 0.94) 0%,
-      rgba(var(--brand-navy-rgb), 0.85) 100%
+      rgb(var(--brand-navy-rgb) / 0.96) 0%,
+      rgb(var(--brand-navy-rgb) / 0.88) 100%
     );
     backdrop-filter: blur(18px) saturate(150%);
     -webkit-backdrop-filter: blur(18px) saturate(150%);
-    border: 1px solid rgba(var(--brand-gold-rgb), 0.28);
+    border: 1px solid rgb(var(--brand-gold-rgb) / 0.34);
     box-shadow:
-      0 12px 34px rgba(var(--brand-navy-rgb), 0.26),
-      inset 0 1px 0 rgba(var(--surface-white-rgb), 0.12);
+      0 12px 34px rgb(var(--brand-navy-rgb) / 0.26),
+      inset 0 1px 0 rgb(var(--surface-white-rgb) / 0.14);
   }
 
   .liquid-search {
-    background: rgba(var(--surface-ivory-rgb), 0.92);
+    background: rgb(var(--surface-ivory-rgb) / 0.92);
     backdrop-filter: blur(18px) saturate(170%);
     -webkit-backdrop-filter: blur(18px) saturate(170%);
-    border: 1px solid rgba(var(--brand-navy-rgb), 0.12);
+    border: 1px solid rgb(var(--brand-navy-rgb) / 0.12);
     box-shadow:
-      0 6px 20px rgba(var(--brand-navy-rgb), 0.05),
-      inset 0 1px 0 rgba(var(--surface-white-rgb), 0.9);
+      0 6px 20px rgb(var(--brand-navy-rgb) / 0.05),
+      inset 0 1px 0 rgb(var(--surface-white-rgb) / 0.9);
     transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
   }
 
@@ -114,13 +118,13 @@
     background: var(--surface-white);
     border-color: var(--brand-red);
     box-shadow:
-      0 0 0 3px rgba(var(--brand-red-rgb), 0.14),
-      0 8px 24px rgba(var(--brand-navy-rgb), 0.08);
+      0 0 0 3px rgb(var(--brand-red-rgb) / 0.14),
+      0 8px 24px rgb(var(--brand-navy-rgb) / 0.08);
   }
 
   .gold-divider {
     height: 1px;
-    background: linear-gradient(90deg, transparent 0%, rgba(var(--brand-gold-rgb), 0.55) 50%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, rgb(var(--brand-gold-rgb) / 0.55) 50%, transparent 100%);
   }
 
   .red-accent-bar {
@@ -173,12 +177,26 @@
   }
 }
 
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 .animate-fade-in {
   animation: fadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-sheet-up {
   animation: sheetSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-marquee {
+  animation: marqueeScroll 18s linear infinite;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
