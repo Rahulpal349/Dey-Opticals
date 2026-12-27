@@ -18,9 +18,6 @@ import {
   ShieldCheck,
   Truck,
   RefreshCcw,
-  MapPin,
-  Phone,
-  Clock,
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
@@ -28,7 +25,6 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProductCard } from '@/components/ui/ProductCard';
 import { HomeSearchBar, HomeHeroCarousel } from '@/components/home/HomeHeroCarousel';
-import { NewsletterForm } from '@/components/home/NewsletterForm';
 import { createPublicClient } from '@/lib/supabase/public';
 import { mapProduct } from '@/shared/lib/mappers';
 import type { ProductDTO, ProductRow } from '@/shared/types/database';
@@ -521,60 +517,6 @@ export default async function Home() {
               </p>
             </Card>
           ))}
-        </div>
-      </section>
-
-      {/* 11. Store Information & Contact Section */}
-      <section className="py-6 sm:py-12 container mx-auto px-3 sm:px-4 md:px-6 mb-4">
-        <div className="liquid-glass rounded-3xl p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-center">
-          <div className="space-y-4">
-            <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wider">
-              Visit Our Store
-            </span>
-            <h2 className="text-xl sm:text-2xl font-bold font-heading text-primary">
-              Dey Opticals — Beliatore
-            </h2>
-            <div className="space-y-3 text-xs sm:text-sm text-gray-600">
-              <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <p>
-                  Stall No-15, Near Beliatore Gram Panchayat, Beliatore, Barjora, West Bengal 722203
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-primary shrink-0" />
-                <a href="tel:07551808245" className="font-semibold text-primary hover:underline">
-                  075518 08245
-                </a>
-              </div>
-              <div className="flex items-center gap-3">
-                <Clock className="w-4 h-4 text-primary shrink-0" />
-                <p>Monday – Saturday: 8:30 AM – 8:00 PM</p>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              <Link href="/home-eye-test">
-                <Button size="sm" className="rounded-full font-semibold">
-                  Book Home Eye Test
-                </Button>
-              </Link>
-              <Link href="/contact">
-                <Button size="sm" variant="outline" className="rounded-full font-semibold">
-                  Contact Us
-                </Button>
-              </Link>
-            </div>
-          </div>
-
-          <div className="bg-white/70 border border-white rounded-2xl p-5 sm:p-6">
-            <h3 className="text-base sm:text-lg font-bold font-heading text-primary mb-2">
-              Join the Dey Opticals Family
-            </h3>
-            <p className="text-xs sm:text-sm text-gray-600 mb-4">
-              Get 10% off your first order and honest updates on new eyewear arrivals.
-            </p>
-            <NewsletterForm />
-          </div>
         </div>
       </section>
     </div>
