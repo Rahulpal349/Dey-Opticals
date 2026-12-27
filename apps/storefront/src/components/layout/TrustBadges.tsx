@@ -10,14 +10,14 @@ export const TrustBadges: React.FC = () => {
   ];
 
   return (
-    <div className="hidden md:block bg-primary text-white py-2.5">
+    <div className="hidden md:block bg-primary text-white py-2.5 border-b border-gold/25">
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid grid-cols-4 gap-4 text-center">
           {badges.map((badge, index) => {
             const Icon = badge.icon;
             return (
               <div key={index} className="flex items-center justify-center gap-2">
-                <Icon className="w-4 h-4 text-accent" />
+                <Icon className="w-4 h-4 text-gold" />
                 <span className="text-xs md:text-sm font-medium">{badge.text}</span>
               </div>
             );

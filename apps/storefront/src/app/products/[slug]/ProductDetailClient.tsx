@@ -14,10 +14,10 @@ import toast from 'react-hot-toast';
 import type { ProductDTO } from '@/shared/types/database';
 
 const FRAME_COLORS = [
-  { name: 'Obsidian Black', swatch: '#18181b' },
-  { name: 'Classic Gold', swatch: '#D4A94A' },
+  { name: 'Obsidian Black', swatch: '#151C30' },
+  { name: 'Classic Gold', swatch: '#D9AD55' },
   { name: 'Tortoise Amber', swatch: '#7c4728' },
-  { name: 'Crystal Clear', swatch: '#e2e8f0' },
+  { name: 'Crystal Clear', swatch: '#F0F1F4' },
 ];
 
 export default function ProductDetailClient({ slug }: { slug: string }) {
@@ -142,12 +142,12 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
   return (
     <div className="container mx-auto px-3 sm:px-4 md:px-6 py-5 sm:py-8 animate-fade-in">
       {/* Breadcrumb */}
-      <div className="text-xs sm:text-sm text-gray-500 mb-4 sm:mb-6 capitalize truncate">
-        <Link href="/" className="hover:text-primary">
+      <div className="text-xs sm:text-sm text-muted mb-4 sm:mb-6 capitalize truncate">
+        <Link href="/" className="hover:text-signature transition-colors">
           Home
         </Link>{' '}
         /{' '}
-        <Link href={`/products?category=${product.category}`} className="hover:text-primary">
+        <Link href={`/products?category=${product.category}`} className="hover:text-signature transition-colors">
           {product.category.replace('-', ' ')}
         </Link>{' '}
         / <span className="text-primary font-medium">{product.name}</span>
@@ -156,7 +156,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 mb-14">
         {/* Swipeable Product Image Gallery */}
         <div className="flex flex-col gap-3">
-          <div className="relative rounded-3xl overflow-hidden liquid-glass border border-white/70">
+          <div className="relative rounded-3xl overflow-hidden liquid-glass border border-gold/25">
             <div
               ref={galleryRef}
               onScroll={handleGalleryScroll}
@@ -165,7 +165,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
               {images.map((img, idx) => (
                 <div
                   key={`${img}-${idx}`}
-                  className="relative w-full shrink-0 snap-start aspect-[4/3] bg-slate-100"
+                  className="relative w-full shrink-0 snap-start aspect-[4/3] bg-soft"
                 >
                   <Image
                     src={img}
@@ -180,14 +180,14 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
             </div>
 
             {product.isNewArrival && (
-              <Badge variant="success" className="absolute top-3.5 left-3.5 z-10 shadow-sm">
+              <Badge variant="gold" className="absolute top-3.5 left-3.5 z-10">
                 NEW
               </Badge>
             )}
             {product.discountPercent > 0 && (
               <Badge
                 variant="destructive"
-                className="absolute top-3.5 right-3.5 z-10 bg-red-600 shadow-sm"
+                className="absolute top-3.5 right-3.5 z-10"
               >
                 {product.discountPercent}% OFF
               </Badge>
@@ -201,7 +201,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                     type="button"
                     onClick={() => selectImage(idx)}
                     className={`h-1.5 rounded-full transition-all ${
-                      activeImage === idx ? 'w-5 bg-accent' : 'w-1.5 bg-white/50'
+                      activeImage === idx ? 'w-5 bg-signature' : 'w-1.5 bg-white/50'
                     }`}
                     aria-label={`View image ${idx + 1}`}
                   />
@@ -219,8 +219,8 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                   onClick={() => selectImage(idx)}
                   className={`relative w-18 h-18 sm:w-22 sm:h-22 min-w-[72px] min-h-[72px] shrink-0 rounded-2xl overflow-hidden border-2 transition-all ${
                     activeImage === idx
-                      ? 'border-primary shadow-sm'
-                      : 'border-white/70 opacity-75 hover:opacity-100'
+                      ? 'border-signature shadow-sm'
+                      : 'border-gold/25 opacity-75 hover:opacity-100'
                   }`}
                 >
                   <Image
@@ -237,8 +237,8 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
         </div>
 
         {/* Product Details */}
-        <div className="liquid-glass rounded-3xl p-5 sm:p-7 flex flex-col">
-          <span className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">
+        <div className="liquid-glass rounded-3xl p-5 sm:p-7 flex flex-col border border-gold/25">
+          <span className="text-xs font-bold text-muted uppercase tracking-wider mb-1">
             {product.brand}
           </span>
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-3 font-heading">
@@ -248,20 +248,20 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
           <div className="mb-5 flex items-center gap-3 flex-wrap">
             <PriceTag price={product.price} mrp={product.mrp} className="text-2xl" />
             {product.discountPercent > 0 && (
-              <Badge variant="destructive" className="bg-red-600">
+              <Badge variant="destructive">
                 Save {product.discountPercent}%
               </Badge>
             )}
           </div>
 
-          <p className="text-sm sm:text-base text-gray-600 mb-6 leading-relaxed">
+          <p className="text-sm sm:text-base text-muted mb-6 leading-relaxed">
             {product.description}
           </p>
 
           {/* Available Colours */}
           <div className="mb-6">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted">
                 Available Colours
               </span>
               <span className="text-xs font-semibold text-primary">{selectedColor}</span>
@@ -277,7 +277,7 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                       active
                         ? 'border-primary bg-primary text-white shadow-sm'
-                        : 'border-white bg-white/80 text-text hover:border-primary/40'
+                        : 'border-gold/30 bg-ivory text-primary hover:border-primary/50'
                     }`}
                   >
                     <span
@@ -293,27 +293,27 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
 
           {/* Frame Specifications */}
           <div className="grid grid-cols-2 gap-3 mb-6 text-xs sm:text-sm">
-            <div className="bg-white/70 border border-white p-3 rounded-2xl">
-              <span className="text-gray-500 block mb-0.5 text-xs">Frame Shape</span>
+            <div className="bg-ivory/90 border border-gold/25 p-3 rounded-2xl">
+              <span className="text-muted block mb-0.5 text-xs">Frame Shape</span>
               <span className="font-semibold capitalize text-primary">
                 {product.frameShape.replace('-', ' ')}
               </span>
             </div>
-            <div className="bg-white/70 border border-white p-3 rounded-2xl">
-              <span className="text-gray-500 block mb-0.5 text-xs">Category</span>
+            <div className="bg-ivory/90 border border-gold/25 p-3 rounded-2xl">
+              <span className="text-muted block mb-0.5 text-xs">Category</span>
               <span className="font-semibold capitalize text-primary">
                 {product.category.replace('-', ' ')}
               </span>
             </div>
-            <div className="bg-white/70 border border-white p-3 rounded-2xl">
-              <span className="text-gray-500 block mb-0.5 text-xs">Brand</span>
+            <div className="bg-ivory/90 border border-gold/25 p-3 rounded-2xl">
+              <span className="text-muted block mb-0.5 text-xs">Brand</span>
               <span className="font-semibold text-primary">{product.brand}</span>
             </div>
-            <div className="bg-white/70 border border-white p-3 rounded-2xl">
-              <span className="text-gray-500 block mb-0.5 text-xs">Availability</span>
+            <div className="bg-ivory/90 border border-gold/25 p-3 rounded-2xl">
+              <span className="text-muted block mb-0.5 text-xs">Availability</span>
               <span
                 className={`font-semibold ${
-                  product.stockCount > 0 ? 'text-green-600' : 'text-red-600'
+                  product.stockCount > 0 ? 'text-emerald-600' : 'text-signature'
                 }`}
               >
                 {product.stockCount > 0 ? `${product.stockCount} In Stock` : 'Out of Stock'}
@@ -324,19 +324,19 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
           {/* Quantity + Wishlist + Actions */}
           <div className="space-y-3 mb-7">
             <div className="flex items-center gap-3">
-              <div className="flex items-center bg-white/80 border border-white rounded-xl h-11">
+              <div className="flex items-center bg-ivory border border-gold/30 rounded-xl h-11">
                 <button
                   type="button"
-                  className="px-3.5 text-lg text-gray-600 hover:text-primary"
+                  className="px-3.5 text-lg text-primary hover:text-signature"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
                   aria-label="Decrease quantity"
                 >
                   -
                 </button>
-                <span className="w-8 text-center font-semibold text-sm">{quantity}</span>
+                <span className="w-8 text-center font-semibold text-sm text-primary">{quantity}</span>
                 <button
                   type="button"
-                  className="px-3.5 text-lg text-gray-600 hover:text-primary"
+                  className="px-3.5 text-lg text-primary hover:text-signature"
                   onClick={() =>
                     setQuantity(Math.min(Math.max(1, product.stockCount), quantity + 1))
                   }
@@ -361,17 +361,17 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
                 onClick={toggleWishlist}
                 className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-colors shrink-0 ${
                   isWishlisted
-                    ? 'border-accent bg-accent/15 text-accent'
-                    : 'border-white bg-white/80 text-gray-600 hover:text-primary'
+                    ? 'border-signature bg-signature/10 text-signature'
+                    : 'border-gold/35 bg-ivory text-primary hover:text-signature hover:border-signature/40'
                 }`}
                 aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
               >
-                <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-current' : ''}`} />
+                <Heart className={`w-5 h-5 ${isWishlisted ? 'fill-signature' : ''}`} />
               </button>
             </div>
 
             <Button
-              variant="secondary"
+              variant="promo"
               size="lg"
               className="w-full h-11 text-sm sm:text-base font-semibold gap-2"
               onClick={handleBuyNow}
@@ -388,8 +388,8 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
               <h3 className="font-semibold text-sm text-primary mb-2.5">Key Features</h3>
               <ul className="space-y-1.5">
                 {product.features.map((feature, idx) => (
-                  <li key={idx} className="flex items-center gap-2 text-gray-600 text-xs sm:text-sm">
-                    <div className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
+                  <li key={idx} className="flex items-center gap-2 text-muted text-xs sm:text-sm">
+                    <div className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
                     <span>{feature}</span>
                   </li>
                 ))}
@@ -398,26 +398,26 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
           )}
 
           {/* Trust Section */}
-          <div className="grid grid-cols-3 gap-3 border-t border-gray-200/70 pt-5 mt-auto">
+          <div className="grid grid-cols-3 gap-3 border-t border-gold/25 pt-5 mt-auto">
             <div className="flex flex-col items-center text-center gap-1.5">
-              <ShieldCheck className="w-5 h-5 text-primary" />
-              <span className="text-[11px] font-medium leading-tight">
+              <ShieldCheck className="w-5 h-5 text-gold" />
+              <span className="text-[11px] font-medium text-primary leading-tight">
                 1 Year
                 <br />
                 Warranty
               </span>
             </div>
             <div className="flex flex-col items-center text-center gap-1.5">
-              <RefreshCcw className="w-5 h-5 text-primary" />
-              <span className="text-[11px] font-medium leading-tight">
+              <RefreshCcw className="w-5 h-5 text-gold" />
+              <span className="text-[11px] font-medium text-primary leading-tight">
                 14 Day
                 <br />
                 Returns
               </span>
             </div>
             <div className="flex flex-col items-center text-center gap-1.5">
-              <Truck className="w-5 h-5 text-primary" />
-              <span className="text-[11px] font-medium leading-tight">
+              <Truck className="w-5 h-5 text-gold" />
+              <span className="text-[11px] font-medium text-primary leading-tight">
                 Free
                 <br />
                 Shipping
@@ -429,7 +429,8 @@ export default function ProductDetailClient({ slug }: { slug: string }) {
 
       {/* Related Products */}
       {related.length > 0 && (
-        <section className="py-8 border-t border-gray-200/70">
+        <section className="py-8">
+          <div className="gold-divider mb-6" />
           <h2 className="text-xl sm:text-2xl font-bold font-heading text-primary mb-5">
             You May Also Like
           </h2>

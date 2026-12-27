@@ -13,7 +13,7 @@ export const PriceTag: React.FC<PriceTagProps> = ({ price, mrp, className = '' }
         ₹{price.toLocaleString('en-IN')}
       </span>
       {mrp && mrp > price && (
-        <span className="text-[11px] sm:text-xs text-gray-500 line-through">
+        <span className="text-[11px] sm:text-xs text-muted line-through">
           ₹{mrp.toLocaleString('en-IN')}
         </span>
       )}

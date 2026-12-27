@@ -3,8 +3,7 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { Search, ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 const HERO_SLIDES = [
@@ -37,45 +36,6 @@ const HERO_SLIDES = [
   },
 ];
 
-export const HomeSearchBar: React.FC = () => {
-  const router = useRouter();
-  const [query, setQuery] = useState('');
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = query.trim();
-    router.push(trimmed ? `/products?search=${encodeURIComponent(trimmed)}` : '/products');
-  };
-
-  return (
-    <section className="container mx-auto px-3 sm:px-4 md:px-6 pt-3 sm:pt-4">
-      <form
-        onSubmit={handleSubmit}
-        className="liquid-glass rounded-2xl p-1.5 pl-3.5 flex items-center gap-2"
-        role="search"
-        aria-label="Search eyewear catalog"
-      >
-        <Search className="w-4 h-4 text-primary/70 shrink-0" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search frames, sunglasses, Ray-Ban..."
-          className="flex-1 min-w-0 bg-transparent text-sm text-text placeholder:text-gray-500 focus:outline-none py-2"
-        />
-        <button
-          type="submit"
-          className="h-9 px-3.5 rounded-xl bg-primary text-white text-xs sm:text-sm font-semibold flex items-center gap-1 hover:bg-primary/90 active:scale-95 transition-all shrink-0"
-          aria-label="Submit search"
-        >
-          <span>Search</span>
-          <ArrowRight className="w-3.5 h-3.5 hidden sm:inline" />
-        </button>
-      </form>
-    </section>
-  );
-};
-
 export const HomeHeroCarousel: React.FC = () => {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -101,7 +61,7 @@ export const HomeHeroCarousel: React.FC = () => {
 
   return (
     <section className="container mx-auto px-3 sm:px-4 md:px-6 pt-3 sm:pt-5">
-      <div className="relative rounded-3xl overflow-hidden shadow-glass-lg border border-white/60">
+      <div className="relative rounded-3xl overflow-hidden shadow-glass-lg border border-gold/30">
         <div
           ref={trackRef}
           onScroll={handleScroll}
@@ -120,23 +80,23 @@ export const HomeHeroCarousel: React.FC = () => {
                 sizes="(max-width: 768px) 96vw, 1280px"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-slate-950/20 sm:bg-gradient-to-r sm:from-slate-950/88 sm:via-slate-950/55 sm:to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-primary/95 via-primary/55 to-primary/15 sm:bg-gradient-to-r sm:from-primary/92 sm:via-primary/58 sm:to-transparent" />
 
               <div className="relative z-10 w-full p-5 sm:p-10 md:p-14 pb-11 sm:pb-12">
                 <div className="max-w-xl">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass-dark text-accent text-[11px] sm:text-xs font-semibold uppercase tracking-wider mb-3">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full liquid-glass-dark text-gold text-[11px] sm:text-xs font-semibold uppercase tracking-wider mb-3">
                     <Sparkles className="w-3.5 h-3.5" />
                     {slide.eyebrow}
                   </span>
                   <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold font-heading text-white mb-2.5 sm:mb-4 leading-tight">
                     {slide.title}
                   </h1>
-                  <p className="text-xs sm:text-base md:text-lg text-gray-200 mb-5 sm:mb-7 max-w-md">
+                  <p className="text-xs sm:text-base md:text-lg text-white/85 mb-5 sm:mb-7 max-w-md">
                     {slide.subtitle}
                   </p>
                   <div className="flex flex-wrap gap-2.5 sm:gap-3">
                     <Link href={slide.primaryCta.href}>
-                      <Button size="md" className="font-semibold px-5 sm:px-7 rounded-full">
+                      <Button variant="promo" size="md" className="font-semibold px-5 sm:px-7 rounded-full">
                         {slide.primaryCta.label}
                       </Button>
                     </Link>
@@ -160,7 +120,7 @@ export const HomeHeroCarousel: React.FC = () => {
         <button
           type="button"
           onClick={() => scrollToSlide(activeIndex - 1)}
-          className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full liquid-glass-dark text-white items-center justify-center hover:bg-white/25 transition-colors"
+          className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full liquid-glass-dark text-white items-center justify-center hover:border-gold/60 transition-colors"
           aria-label="Previous promotional banner"
         >
           <ChevronLeft className="w-5 h-5" />
@@ -168,7 +128,7 @@ export const HomeHeroCarousel: React.FC = () => {
         <button
           type="button"
           onClick={() => scrollToSlide(activeIndex + 1)}
-          className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full liquid-glass-dark text-white items-center justify-center hover:bg-white/25 transition-colors"
+          className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full liquid-glass-dark text-white items-center justify-center hover:border-gold/60 transition-colors"
           aria-label="Next promotional banner"
         >
           <ChevronRight className="w-5 h-5" />
@@ -182,7 +142,7 @@ export const HomeHeroCarousel: React.FC = () => {
               type="button"
               onClick={() => scrollToSlide(idx)}
               className={`h-1.5 rounded-full transition-all ${
-                activeIndex === idx ? 'w-6 bg-accent' : 'w-1.5 bg-white/50'
+                activeIndex === idx ? 'w-6 bg-signature' : 'w-1.5 bg-white/50'
               }`}
               aria-label={`View banner ${idx + 1}`}
             />

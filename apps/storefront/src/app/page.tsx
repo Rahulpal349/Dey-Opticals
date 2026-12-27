@@ -24,7 +24,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ProductCard } from '@/components/ui/ProductCard';
-import { HomeSearchBar, HomeHeroCarousel } from '@/components/home/HomeHeroCarousel';
+import { HomeHeroCarousel } from '@/components/home/HomeHeroCarousel';
 import { createPublicClient } from '@/lib/supabase/public';
 import { mapProduct } from '@/shared/lib/mappers';
 import type { ProductDTO, ProductRow } from '@/shared/types/database';
@@ -187,11 +187,11 @@ export default async function Home() {
       return (
         <div className="liquid-glass rounded-3xl p-8 text-center">
           <p className="font-semibold text-primary mb-2">{emptyLabel}</p>
-          <p className="text-xs sm:text-sm text-gray-500 mb-5">
+          <p className="text-xs sm:text-sm text-muted mb-5">
             Explore our full optical collection or book a Home Eye Test.
           </p>
           <Link href="/products">
-            <Button size="sm" className="rounded-full px-6">
+            <Button variant="promo" size="sm" className="rounded-full px-6">
               Explore Collection
             </Button>
           </Link>
@@ -253,21 +253,21 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }}
       />
-      {/* 2. Search Bar with Search Icon */}
-      <HomeSearchBar />
-
-      {/* 3. Hero Promotional Banner (Swipeable Carousel) */}
+      {/* 2. Hero Promotional Banner (Swipeable Carousel) */}
       <HomeHeroCarousel />
 
       {/* 4. Shop by Category (Horizontally Scrollable Glass Cards) */}
       <section className="py-7 sm:py-10 container mx-auto px-3 sm:px-4 md:px-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary">
-            Shop by Category
-          </h2>
+          <div>
+            <div className="red-accent-bar mb-1.5" />
+            <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary">
+              Shop by Category
+            </h2>
+          </div>
           <Link
             href="/products"
-            className="text-xs sm:text-sm font-semibold text-primary/80 hover:text-accent inline-flex items-center gap-1"
+            className="text-xs sm:text-sm font-semibold text-primary hover:text-signature inline-flex items-center gap-1 transition-colors"
           >
             All <ArrowRight className="w-3.5 h-3.5" />
           </Link>
@@ -281,11 +281,11 @@ export default async function Home() {
                 href={category.href}
                 className="snap-start shrink-0 w-[96px] sm:w-[112px] md:w-auto"
               >
-                <Card className="flex flex-col items-center justify-center p-3.5 sm:p-4 gap-2.5 hover:border-accent/60 hover:shadow-glass-lg glass-press h-full group">
-                  <div className="w-11 h-11 rounded-2xl bg-primary/10 group-hover:bg-accent/15 flex items-center justify-center transition-colors">
-                    <Icon className="w-5 h-5 text-primary group-hover:text-accent transition-colors" strokeWidth={1.75} />
+                <Card className="flex flex-col items-center justify-center p-3.5 sm:p-4 gap-2.5 border border-gold/25 hover:border-gold/60 hover:shadow-glass-lg glass-press h-full group">
+                  <div className="w-11 h-11 rounded-2xl bg-soft group-hover:bg-signature/10 flex items-center justify-center transition-colors">
+                    <Icon className="w-5 h-5 text-primary group-hover:text-signature transition-colors" strokeWidth={1.75} />
                   </div>
-                  <span className="text-[11px] sm:text-xs font-semibold text-center text-text leading-tight">
+                  <span className="text-[11px] sm:text-xs font-semibold text-center text-primary leading-tight">
                     {category.name}
                   </span>
                 </Card>
@@ -307,7 +307,7 @@ export default async function Home() {
               href={`/products?shape=${shape.slug}`}
               className="snap-start shrink-0"
             >
-              <div className="px-4 sm:px-5 py-2.5 liquid-glass rounded-full text-xs sm:text-sm font-semibold text-primary hover:bg-primary hover:text-white transition-colors whitespace-nowrap glass-press">
+              <div className="px-4 sm:px-5 py-2.5 liquid-glass border border-gold/25 rounded-full text-xs sm:text-sm font-semibold text-primary hover:bg-primary hover:text-white hover:border-primary transition-colors whitespace-nowrap glass-press">
                 {shape.label}
               </div>
             </Link>
@@ -315,13 +315,22 @@ export default async function Home() {
         </div>
       </section>
 
+      <div className="container mx-auto px-3 sm:px-4 md:px-6">
+        <div className="gold-divider my-2" />
+      </div>
+
       {/* 6. Featured Collections */}
       <section className="py-6 sm:py-10 container mx-auto px-3 sm:px-4 md:px-6">
         <div className="flex items-center justify-between mb-4 sm:mb-6">
-          <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary">
-            Featured Collections
-          </h2>
-          <Link href="/products" className="text-xs sm:text-sm font-semibold text-accent hover:underline">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-gold">
+              Curated Edits
+            </p>
+            <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary">
+              Featured Collections
+            </h2>
+          </div>
+          <Link href="/products" className="text-xs sm:text-sm font-semibold text-signature hover:text-primary transition-colors">
             Explore
           </Link>
         </div>
@@ -332,7 +341,7 @@ export default async function Home() {
               href={col.href}
               className="snap-start shrink-0 w-[78vw] max-w-[300px] md:w-auto md:max-w-none group"
             >
-              <div className="relative aspect-[16/10] rounded-3xl overflow-hidden shadow-glass border border-white/70">
+              <div className="relative aspect-[16/10] rounded-3xl overflow-hidden shadow-glass border border-gold/30">
                 <Image
                   src={col.image}
                   alt={col.title}
@@ -340,9 +349,9 @@ export default async function Home() {
                   sizes="(max-width: 768px) 78vw, 33vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/35 to-transparent" />
                 <div className="absolute top-3 left-3">
-                  <span className="px-2.5 py-1 rounded-full liquid-glass-dark text-[10px] font-semibold uppercase tracking-wider text-accent">
+                  <span className="px-2.5 py-1 rounded-full liquid-glass-dark text-[10px] font-semibold uppercase tracking-wider text-gold">
                     {col.tag}
                   </span>
                 </div>
@@ -350,7 +359,7 @@ export default async function Home() {
                   <h3 className="font-heading font-bold text-base sm:text-lg mb-0.5">
                     {col.title}
                   </h3>
-                  <p className="text-xs text-gray-200 line-clamp-1">{col.subtitle}</p>
+                  <p className="text-xs text-white/80 line-clamp-1">{col.subtitle}</p>
                 </div>
               </div>
             </Link>
@@ -358,36 +367,44 @@ export default async function Home() {
         </div>
       </section>
 
+      <div className="container mx-auto px-3 sm:px-4 md:px-6">
+        <div className="gold-divider my-2" />
+      </div>
+
       {/* 7. Best Selling Products */}
       <section className="py-6 sm:py-10 container mx-auto px-3 sm:px-4 md:px-6">
         <div className="flex justify-between items-end mb-4 sm:mb-6">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-gold">
               Customer Favorites
             </p>
             <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary">
               Best Selling Products
             </h2>
           </div>
-          <Link href="/products" className="text-xs sm:text-sm text-accent font-semibold hover:underline">
+          <Link href="/products" className="text-xs sm:text-sm text-signature font-semibold hover:text-primary transition-colors">
             View All
           </Link>
         </div>
         {renderProductGrid(bestSellers, 'Best sellers will appear here soon')}
       </section>
 
+      <div className="container mx-auto px-3 sm:px-4 md:px-6">
+        <div className="gold-divider my-2" />
+      </div>
+
       {/* 8. New Arrivals */}
       <section className="py-6 sm:py-10 container mx-auto px-3 sm:px-4 md:px-6">
         <div className="flex justify-between items-end mb-4 sm:mb-6">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-gold">
               Just Landed
             </p>
             <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary">
               New Arrivals
             </h2>
           </div>
-          <Link href="/products?sort=newest" className="text-xs sm:text-sm text-accent font-semibold hover:underline">
+          <Link href="/products?sort=newest" className="text-xs sm:text-sm text-signature font-semibold hover:text-primary transition-colors">
             View All
           </Link>
         </div>
@@ -398,18 +415,18 @@ export default async function Home() {
       <section className="py-6 sm:py-10 container mx-auto px-3 sm:px-4 md:px-6">
         <div className="liquid-glass-dark rounded-3xl p-5 sm:p-8 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-accent text-xs font-semibold uppercase tracking-wider mb-1.5">
+            <span className="inline-flex items-center gap-1.5 text-gold text-xs font-semibold uppercase tracking-wider mb-1.5">
               <Sparkles className="w-3.5 h-3.5" /> Limited Time Deals
             </span>
             <h2 className="text-xl sm:text-2xl font-bold font-heading">
               Special Offers on Designer Eyewear
             </h2>
-            <p className="text-xs sm:text-sm text-gray-300 mt-1">
+            <p className="text-xs sm:text-sm text-white/75 mt-1">
               Save on curated eyeglasses, polarized sunglasses, and blue-light frames.
             </p>
           </div>
           <Link href="/products?offer=true" className="shrink-0">
-            <Button variant="secondary" size="md" className="rounded-full font-semibold w-full sm:w-auto">
+            <Button variant="promo" size="md" className="rounded-full font-semibold w-full sm:w-auto px-6">
               Shop Offers
             </Button>
           </Link>
@@ -417,23 +434,30 @@ export default async function Home() {
         {renderProductGrid(specialOffers, 'Special offers updating soon')}
       </section>
 
+      <div className="container mx-auto px-3 sm:px-4 md:px-6">
+        <div className="gold-divider my-2" />
+      </div>
+
       {/* 10. Why Choose Dey Opticals */}
       <section className="py-8 sm:py-12 container mx-auto px-3 sm:px-4 md:px-6">
-        <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary mb-5 text-center">
-          Why Choose Dey Opticals
-        </h2>
+        <div className="text-center mb-5">
+          <div className="red-accent-bar mx-auto mb-2" />
+          <h2 className="text-lg sm:text-2xl font-bold font-heading text-primary">
+            Why Choose Dey Opticals
+          </h2>
+        </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
           {whyChooseUs.map((item) => {
             const Icon = item.icon;
             return (
-              <Card key={item.title} className="p-4 sm:p-5 flex flex-col gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+              <Card key={item.title} className="p-4 sm:p-5 flex flex-col gap-2.5 border border-gold/25 group">
+                <div className="w-10 h-10 rounded-2xl bg-soft text-primary group-hover:bg-signature/10 group-hover:text-signature flex items-center justify-center transition-colors">
                   <Icon className="w-5 h-5" />
                 </div>
                 <h3 className="font-heading font-bold text-sm sm:text-base text-primary">
                   {item.title}
                 </h3>
-                <p className="text-xs text-gray-600 leading-relaxed">{item.desc}</p>
+                <p className="text-xs text-muted leading-relaxed">{item.desc}</p>
               </Card>
             );
           })}
@@ -449,10 +473,10 @@ export default async function Home() {
               const Icon = service.icon;
               const external = service.href.startsWith('http') || service.href.startsWith('tel:');
               const content = (
-                <div className="h-full flex flex-col items-center text-center p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 transition-colors">
-                  <Icon className="w-7 h-7 text-accent mb-2.5" strokeWidth={1.6} />
+                <div className="h-full flex flex-col items-center text-center p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-gold/20 hover:border-gold/45 transition-all">
+                  <Icon className="w-7 h-7 text-gold mb-2.5" strokeWidth={1.6} />
                   <span className="text-sm font-semibold mb-1">{service.title}</span>
-                  <span className="text-[11px] sm:text-xs text-gray-300">{service.desc}</span>
+                  <span className="text-[11px] sm:text-xs text-white/75">{service.desc}</span>
                 </div>
               );
               return external ? (
@@ -479,7 +503,7 @@ export default async function Home() {
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {testimonials.map((testimonial) => (
-            <Card key={testimonial.id} className="p-5 flex flex-col gap-3">
+            <Card key={testimonial.id} className="p-5 flex flex-col gap-3 border border-gold/25">
               <div className="flex justify-between items-start gap-2">
                 <div className="flex items-center gap-3 min-w-0">
                   <Image
@@ -487,16 +511,16 @@ export default async function Home() {
                     alt={testimonial.name}
                     width={40}
                     height={40}
-                    className="w-10 h-10 rounded-full object-cover shrink-0 border border-white"
+                    className="w-10 h-10 rounded-full object-cover shrink-0 border border-gold/40"
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-sm text-text truncate">
+                      <span className="font-semibold text-sm text-primary truncate">
                         {testimonial.name}
                       </span>
-                      <CheckCircle className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                      <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                     </div>
-                    <span className="text-[11px] text-gray-500 block truncate">
+                    <span className="text-[11px] text-muted block truncate">
                       Verified Buyer • {testimonial.product}
                     </span>
                   </div>
@@ -506,13 +530,13 @@ export default async function Home() {
                     <Star
                       key={i}
                       className={`w-3.5 h-3.5 ${
-                        i < testimonial.rating ? 'fill-accent text-accent' : 'text-gray-300'
+                        i < testimonial.rating ? 'fill-gold text-gold' : 'text-gray-300'
                       }`}
                     />
                   ))}
                 </div>
               </div>
-              <p className="text-gray-600 text-xs sm:text-sm italic leading-relaxed">
+              <p className="text-muted text-xs sm:text-sm italic leading-relaxed">
                 &quot;{testimonial.quote}&quot;
               </p>
             </Card>

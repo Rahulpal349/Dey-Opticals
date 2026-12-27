@@ -3,13 +3,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { Search, Heart, ShoppingCart, User, X, ArrowRight } from 'lucide-react';
+import { useRouter, usePathname } from 'next/navigation';
+import { Search, Heart, X, ArrowRight } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 
 export const Header: React.FC = () => {
   const router = useRouter();
-  const { cart, wishlist, user, setUser } = useStore();
+  const pathname = usePathname();
+  const { wishlist, setUser } = useStore();
   const [mounted, setMounted] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -46,7 +47,6 @@ export const Header: React.FC = () => {
     }
   };
 
-  const cartCount = mounted ? cart.reduce((acc, item) => acc + item.quantity, 0) : 0;
   const wishlistCount = mounted ? wishlist.length : 0;
 
   const navLinks = [
@@ -54,95 +54,82 @@ export const Header: React.FC = () => {
     { name: 'Sunglasses', href: '/products?category=sunglasses' },
     { name: 'Contact Lenses', href: '/products?category=contact-lenses' },
     { name: 'Kids Glasses', href: '/products?category=kids-glasses' },
-    { name: 'Offers', href: '/products?offer=true' },
+    { name: 'Offers', href: '/products?offer=true', isOffer: true },
   ];
 
   const quickTags = ['Aviator', 'Wayfarer', 'Blue Block', 'Cat Eye', 'Titanium'];
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full liquid-glass border-b border-white/60">
+      <header className="sticky top-0 z-40 w-full bg-white/90 backdrop-blur-xl border-b border-gold/25 shadow-[0_4px_20px_rgba(21,28,48,0.05)]">
         <div className="container mx-auto px-3 sm:px-4 md:px-6 h-14 md:h-16 flex items-center justify-between gap-2">
-          <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0 group glass-press">
             <Image
               src="/logo.png"
               alt="Dey Opticals Logo"
-              width={32}
-              height={32}
-              className="rounded-full shrink-0 w-7 h-7 sm:w-8 sm:h-8 ring-1 ring-primary/10"
+              width={34}
+              height={34}
+              className="rounded-full shrink-0 w-8 h-8 ring-2 ring-gold/35 group-hover:ring-signature/60 transition-all"
             />
-            <span className="text-lg sm:text-xl md:text-2xl font-bold font-heading text-primary truncate">
+            <span className="text-lg sm:text-xl md:text-2xl font-bold font-heading text-primary tracking-tight truncate">
               Dey Opticals
             </span>
           </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="text-sm font-medium text-text hover:text-accent transition-colors whitespace-nowrap"
-              >
-                {link.name}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const isCollectionActive = pathname === '/products' && link.name === 'Eyeglasses';
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap group ${
+                    link.isOffer
+                      ? 'text-signature font-semibold hover:text-signature/80'
+                      : isCollectionActive
+                      ? 'text-primary font-semibold'
+                      : 'text-primary hover:text-signature'
+                  }`}
+                >
+                  {link.name}
+                  <span
+                    className={`absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-signature transition-transform duration-200 origin-left ${
+                      isCollectionActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                    }`}
+                  />
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Action Icons */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/70 active:scale-95 transition-all"
+              className="w-10 h-10 flex items-center justify-center rounded-full text-primary hover:bg-ivory hover:text-signature active:scale-95 transition-all"
               aria-label="Search eyewear"
             >
-              <Search className="w-5 h-5 text-primary" />
+              <Search className="w-5 h-5" />
             </button>
 
             <Link
               href="/wishlist"
-              className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/70 active:scale-95 transition-all relative"
+              className="w-10 h-10 flex items-center justify-center rounded-full text-primary hover:bg-ivory hover:text-signature active:scale-95 transition-all relative"
               aria-label="Wishlist"
             >
-              <Heart className="w-5 h-5 text-primary" />
+              <Heart
+                className={`w-5 h-5 transition-colors ${
+                  wishlistCount > 0 ? 'fill-signature text-signature' : ''
+                }`}
+              />
               {wishlistCount > 0 && (
-                <span className="absolute top-1 right-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 text-[10px] font-bold text-white bg-primary rounded-full">
+                <span className="absolute top-1 right-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 text-[10px] font-bold text-white bg-signature rounded-full shadow-sm">
                   {wishlistCount}
                 </span>
               )}
             </Link>
-
-            <Link
-              href="/cart"
-              className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/70 active:scale-95 transition-all relative"
-              aria-label="Shopping cart"
-            >
-              <ShoppingCart className="w-5 h-5 text-primary" />
-              {cartCount > 0 && (
-                <span className="absolute top-1 right-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 text-[10px] font-bold text-white bg-primary rounded-full">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
-
-            {mounted && user ? (
-              <Link
-                href="/profile"
-                className="w-9 h-9 ml-0.5 flex items-center justify-center rounded-full bg-primary text-white text-sm font-bold shadow-sm hover:bg-primary/90 active:scale-95 transition-all"
-                aria-label="My account"
-              >
-                {user.name.charAt(0).toUpperCase()}
-              </Link>
-            ) : (
-              <Link
-                href="/login"
-                className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/70 active:scale-95 transition-all"
-                aria-label="Sign in"
-              >
-                <User className="w-5 h-5 text-primary" />
-              </Link>
-            )}
           </div>
         </div>
       </header>
@@ -150,7 +137,7 @@ export const Header: React.FC = () => {
       {/* Glass Search Overlay */}
       {isSearchOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/35 backdrop-blur-sm flex items-start justify-center p-3 sm:p-6 pt-16 sm:pt-20 animate-fade-in"
+          className="fixed inset-0 z-50 bg-primary/35 backdrop-blur-sm flex items-start justify-center p-3 sm:p-6 pt-16 sm:pt-20 animate-fade-in"
           onClick={() => setIsSearchOpen(false)}
           role="dialog"
           aria-modal="true"
@@ -161,38 +148,44 @@ export const Header: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                Search Eyewear
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-signature" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+                  Search Eyewear
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(false)}
-                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-black/5 transition-colors"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-primary hover:bg-ivory hover:text-signature transition-colors"
                 aria-label="Close search"
               >
-                <X className="w-4 h-4 text-gray-600" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  ref={searchInputRef}
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search frames, sunglasses, brands..."
-                  className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/85 border border-gray-200/80 text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
-                />
-              </div>
+
+            <form
+              onSubmit={handleSearchSubmit}
+              className="liquid-search rounded-2xl p-1.5 pl-3.5 flex items-center gap-2"
+            >
+              <Search className="w-4 h-4 text-primary shrink-0" />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search frames, sunglasses, brands..."
+                className="flex-1 min-w-0 bg-transparent py-2.5 text-sm text-primary placeholder:text-muted focus:outline-none"
+              />
               <button
                 type="submit"
-                className="h-11 px-4 rounded-2xl bg-primary text-white text-sm font-semibold flex items-center gap-1.5 hover:bg-primary/90 active:scale-95 transition-all shrink-0"
+                className="h-10 px-4 rounded-xl bg-primary text-white text-sm font-semibold flex items-center gap-1.5 hover:bg-signature active:bg-signature/90 active:scale-95 transition-all shrink-0"
               >
                 <span className="hidden sm:inline">Search</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
+
             <div className="mt-4 flex flex-wrap gap-2">
               {quickTags.map((tag) => (
                 <button
@@ -202,7 +195,7 @@ export const Header: React.FC = () => {
                     setIsSearchOpen(false);
                     router.push(`/products?search=${encodeURIComponent(tag)}`);
                   }}
-                  className="px-3 py-1.5 rounded-full bg-white/80 border border-white text-xs font-medium text-primary hover:bg-primary hover:text-white transition-colors"
+                  className="px-3 py-1.5 rounded-full bg-ivory border border-gold/30 text-xs font-medium text-primary hover:bg-signature hover:text-white hover:border-signature transition-colors"
                 >
                   {tag}
                 </button>

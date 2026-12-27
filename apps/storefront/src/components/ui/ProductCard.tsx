@@ -96,7 +96,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   return (
     <>
-      <Card className="overflow-hidden group flex flex-col relative h-full transition-all duration-300 hover:shadow-glass-lg">
+      <Card className="overflow-hidden group flex flex-col relative h-full border border-gold/25 hover:border-gold/55 transition-all duration-300 hover:shadow-glass-lg">
         {/* Top-right floating actions: Wishlist & Quick View */}
         <div className="absolute top-2 right-2 z-20 flex flex-col gap-1.5">
           <button
@@ -107,14 +107,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           >
             <Heart
               className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-colors ${
-                isWishlisted ? 'fill-accent text-accent' : 'text-slate-700'
+                isWishlisted ? 'fill-signature text-signature' : 'text-primary hover:text-signature'
               }`}
             />
           </button>
           <button
             type="button"
             onClick={handleOpenQuickView}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full liquid-glass-strong flex items-center justify-center text-slate-700 hover:text-primary active:scale-90 transition-transform"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full liquid-glass-strong flex items-center justify-center text-primary hover:text-signature active:scale-90 transition-transform"
             aria-label={`Quick view ${name}`}
           >
             <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -125,8 +125,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div className="absolute top-2 left-2 z-20 flex flex-col gap-1">
           {badge && (
             <Badge
-              variant={badge === 'NEW' ? 'success' : 'default'}
-              className="shadow-sm text-[10px] px-2 py-0.5"
+              variant="gold"
+              className="text-[10px] px-2 py-0.5"
             >
               {badge}
             </Badge>
@@ -134,7 +134,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {discountPercent !== undefined && discountPercent > 0 && (
             <Badge
               variant="destructive"
-              className="shadow-sm bg-red-600 text-[10px] px-2 py-0.5"
+              className="text-[10px] px-2 py-0.5"
             >
               {discountPercent}% OFF
             </Badge>
@@ -142,7 +142,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
 
         {/* Image Wrapper */}
-        <div className="relative aspect-[4/3] bg-slate-100/80 overflow-hidden">
+        <div className="relative aspect-[4/3] bg-soft overflow-hidden">
           <Image
             src={safeImage}
             alt={name}
@@ -154,16 +154,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             }`}
           />
           {!imgLoaded && (
-            <div className="absolute inset-0 bg-slate-200/70 animate-pulse" />
+            <div className="absolute inset-0 bg-soft animate-pulse" />
           )}
         </div>
 
         {/* Content */}
-        <div className="p-2.5 sm:p-4 flex flex-col flex-grow">
-          <span className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider mb-0.5 truncate">
+        <div className="p-2.5 sm:p-4 flex flex-col flex-grow bg-white/60">
+          <span className="text-[10px] sm:text-xs font-semibold text-muted uppercase tracking-wider mb-0.5 truncate">
             {brand}
           </span>
-          <h3 className="font-semibold text-xs sm:text-sm md:text-base text-text line-clamp-1 mb-1.5">
+          <h3 className="font-heading font-semibold text-xs sm:text-sm md:text-base text-primary line-clamp-1 mb-1.5">
             {name}
           </h3>
 
@@ -186,7 +186,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       {/* Liquid Glass Quick View Modal / Sheet */}
       {quickViewOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 bg-primary/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -203,11 +203,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               e.stopPropagation();
             }}
           >
-            <div className="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-4 sm:hidden" />
+            <div className="w-10 h-1 bg-gold/60 rounded-full mx-auto mb-4 sm:hidden" />
 
             <div className="flex items-start justify-between gap-3 mb-4">
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
                   {brand}
                 </p>
                 <h3 className="text-lg sm:text-xl font-bold font-heading text-primary">
@@ -217,14 +217,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <button
                 type="button"
                 onClick={() => setQuickViewOpen(false)}
-                className="w-9 h-9 rounded-full bg-white/80 flex items-center justify-center text-gray-600 hover:text-primary shrink-0"
+                className="w-9 h-9 rounded-full bg-ivory flex items-center justify-center text-primary hover:text-signature shrink-0"
                 aria-label="Close quick view"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-100 mb-4">
+            <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-soft mb-4 border border-gold/25">
               <Image
                 src={safeImage}
                 alt={name}
@@ -235,7 +235,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               {discountPercent !== undefined && discountPercent > 0 && (
                 <Badge
                   variant="destructive"
-                  className="absolute top-3 left-3 bg-red-600"
+                  className="absolute top-3 left-3"
                 >
                   {discountPercent}% OFF
                 </Badge>
@@ -245,14 +245,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <div className="flex items-center justify-between gap-3 mb-3">
               <PriceTag price={price} mrp={mrp} className="text-lg" />
               {frameShape && (
-                <span className="px-3 py-1 rounded-full bg-white/80 border border-white text-xs font-semibold capitalize text-primary">
+                <span className="px-3 py-1 rounded-full bg-ivory border border-gold/40 text-xs font-semibold capitalize text-primary">
                   {frameShape.replace('-', ' ')}
                 </span>
               )}
             </div>
 
             {description && (
-              <p className="text-sm text-gray-600 line-clamp-3 mb-5">
+              <p className="text-sm text-muted line-clamp-3 mb-5">
                 {description}
               </p>
             )}
@@ -271,7 +271,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <Link
                 href={`/products/${itemSlug}`}
                 onClick={() => setQuickViewOpen(false)}
-                className="inline-flex items-center justify-center rounded-xl border border-primary/80 text-primary bg-white/75 hover:bg-primary/5 font-semibold text-sm h-10 px-4 transition-colors"
+                className="inline-flex items-center justify-center rounded-xl border border-primary text-primary bg-white hover:bg-ivory font-semibold text-sm h-10 px-4 transition-colors"
               >
                 View Details
               </Link>

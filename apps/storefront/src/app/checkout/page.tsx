@@ -171,7 +171,7 @@ export default function CheckoutPage() {
           contact: formData.phone,
         },
         theme: {
-          color: '#121a2f',
+          color: '#151C30',
         },
       };
 

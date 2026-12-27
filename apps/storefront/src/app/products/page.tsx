@@ -160,9 +160,9 @@ function ProductsCatalog() {
                 type="checkbox"
                 checked={categories.includes(cat.id)}
                 onChange={() => handleCategoryChange(cat.id)}
-                className="w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary"
+                className="w-4 h-4 accent-signature rounded border-gray-300 focus:ring-signature"
               />
-              <span className="text-sm text-gray-700">{cat.label}</span>
+              <span className="text-sm text-primary/90">{cat.label}</span>
             </label>
           ))}
         </div>
@@ -177,9 +177,9 @@ function ProductsCatalog() {
                 type="checkbox"
                 checked={shapes.includes(shape)}
                 onChange={() => handleShapeChange(shape)}
-                className="w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary"
+                className="w-4 h-4 accent-signature rounded border-gray-300 focus:ring-signature"
               />
-              <span className="text-sm text-gray-700">{shape.replace('-', ' ')}</span>
+              <span className="text-sm text-primary/90">{shape.replace('-', ' ')}</span>
             </label>
           ))}
         </div>
@@ -196,9 +196,9 @@ function ProductsCatalog() {
               setPage(1);
               pushUrlParams(categories, shapes, next, searchTerm, sort);
             }}
-            className="w-4 h-4 text-accent rounded border-gray-300 focus:ring-accent"
+            className="w-4 h-4 accent-signature rounded border-gray-300 focus:ring-signature"
           />
-          <span className="font-semibold text-sm text-primary">On Offer Only</span>
+          <span className="font-semibold text-sm text-signature">On Offer Only</span>
         </label>
       </div>
     </div>
@@ -210,17 +210,18 @@ function ProductsCatalog() {
       <div className="flex flex-col gap-3.5 mb-5 sm:mb-7">
         <div className="flex justify-between items-center gap-3">
           <div>
+            <div className="red-accent-bar mb-1.5" />
             <h1 className="text-2xl sm:text-3xl font-bold font-heading text-primary">
               Our Collection
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500">
+            <p className="text-xs sm:text-sm text-muted">
               {total} {total === 1 ? 'frame' : 'frames'} available
             </p>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <select
-              className="liquid-glass rounded-xl px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="liquid-glass rounded-xl px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-primary border border-gold/30 focus:outline-none focus:ring-2 focus:ring-signature/20"
               value={sort}
               onChange={(e) => {
                 const nextSort = e.target.value;
@@ -238,7 +239,7 @@ function ProductsCatalog() {
             <Button
               variant="outline"
               size="sm"
-              className="md:hidden flex items-center gap-1.5 rounded-xl liquid-glass"
+              className="md:hidden flex items-center gap-1.5 rounded-xl"
               onClick={() => setMobileFiltersOpen(true)}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -254,15 +255,15 @@ function ProductsCatalog() {
             setPage(1);
             pushUrlParams(categories, shapes, onOffer, searchTerm, sort);
           }}
-          className="liquid-glass rounded-2xl p-1.5 pl-3 flex items-center gap-2 md:max-w-md"
+          className="liquid-search rounded-2xl p-1.5 pl-3.5 flex items-center gap-2 md:max-w-lg"
         >
-          <Search className="w-4 h-4 text-gray-400 shrink-0" />
+          <Search className="w-4 h-4 text-primary shrink-0" />
           <input
             type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Filter by product name..."
-            className="flex-1 min-w-0 bg-transparent text-sm focus:outline-none py-1.5"
+            placeholder="Filter by product name or brand..."
+            className="flex-1 min-w-0 bg-transparent text-sm text-primary placeholder:text-muted focus:outline-none py-1.5"
           />
           {searchTerm && (
             <button
@@ -272,12 +273,18 @@ function ProductsCatalog() {
                 setPage(1);
                 pushUrlParams(categories, shapes, onOffer, '', sort);
               }}
-              className="p-1.5 text-gray-400 hover:text-primary"
+              className="p-1.5 text-muted hover:text-signature transition-colors"
               aria-label="Clear search"
             >
               <X className="w-4 h-4" />
             </button>
           )}
+          <button
+            type="submit"
+            className="h-8 px-3.5 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-signature active:scale-95 transition-all shrink-0"
+          >
+            Search
+          </button>
         </form>
 
         {/* Horizontal Collection Pills */}
@@ -287,8 +294,8 @@ function ProductsCatalog() {
             onClick={() => handleQuickCollection(null, false)}
             className={`snap-start shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition-all ${
               categories.length === 0 && !onOffer
-                ? 'bg-primary text-white shadow-sm'
-                : 'liquid-glass text-primary hover:bg-white'
+                ? 'bg-signature text-white shadow-sm'
+                : 'liquid-glass text-primary border border-gold/25 hover:border-primary/40 hover:bg-white'
             }`}
           >
             All
@@ -302,8 +309,8 @@ function ProductsCatalog() {
                 onClick={() => handleQuickCollection(cat.id, false)}
                 className={`snap-start shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition-all ${
                   active
-                    ? 'bg-primary text-white shadow-sm'
-                    : 'liquid-glass text-primary hover:bg-white'
+                    ? 'bg-signature text-white shadow-sm'
+                    : 'liquid-glass text-primary border border-gold/25 hover:border-primary/40 hover:bg-white'
                 }`}
               >
                 {cat.label}
@@ -315,8 +322,8 @@ function ProductsCatalog() {
             onClick={() => handleQuickCollection(null, true)}
             className={`snap-start shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition-all ${
               onOffer && categories.length === 0
-                ? 'bg-accent text-white shadow-sm'
-                : 'liquid-glass text-primary hover:bg-white'
+                ? 'bg-signature text-white shadow-sm'
+                : 'liquid-glass text-primary border border-gold/50 hover:border-signature/50 hover:bg-white'
             }`}
           >
             Offers
@@ -327,7 +334,7 @@ function ProductsCatalog() {
       <div className="flex flex-col md:flex-row gap-8">
         {/* Desktop Sidebar */}
         <aside className="hidden md:block w-60 shrink-0">
-          <div className="liquid-glass rounded-3xl p-5 sticky top-24">
+          <div className="liquid-glass rounded-3xl p-5 border border-gold/25 sticky top-24">
             <FilterSidebar />
           </div>
         </aside>
@@ -335,7 +342,7 @@ function ProductsCatalog() {
         {/* Mobile Liquid Glass Filter Bottom Sheet */}
         {mobileFiltersOpen && (
           <div
-            className="fixed inset-0 z-50 flex items-end md:hidden bg-slate-950/40 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-end md:hidden bg-primary/40 backdrop-blur-sm"
             onClick={() => setMobileFiltersOpen(false)}
             role="dialog"
             aria-modal="true"
@@ -345,23 +352,23 @@ function ProductsCatalog() {
               className="w-full liquid-glass-strong rounded-t-3xl p-5 pb-safe max-h-[82vh] flex flex-col animate-sheet-up"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3" />
-              <div className="flex justify-between items-center pb-3 mb-4 border-b border-gray-200/70">
+              <div className="w-10 h-1 bg-gold/60 rounded-full mx-auto mb-3" />
+              <div className="flex justify-between items-center pb-3 mb-4 border-b border-gold/25">
                 <h2 className="text-lg font-bold font-heading text-primary">Filters</h2>
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(false)}
-                  className="w-8 h-8 rounded-full bg-white/80 flex items-center justify-center"
+                  className="w-8 h-8 rounded-full bg-ivory flex items-center justify-center text-primary hover:text-signature"
                   aria-label="Close filters"
                 >
-                  <X className="w-4 h-4 text-gray-600" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
               <div className="overflow-y-auto flex-1 pr-1">
                 <FilterSidebar />
               </div>
-              <div className="pt-4 mt-4 border-t border-gray-200/70 grid grid-cols-2 gap-2.5">
-                <Button variant="outline" onClick={clearAllFilters}>
+              <div className="pt-4 mt-4 border-t border-gold/25 grid grid-cols-2 gap-2.5">
+                <Button variant="secondary" onClick={clearAllFilters}>
                   Reset
                 </Button>
                 <Button onClick={() => setMobileFiltersOpen(false)}>
@@ -426,14 +433,14 @@ function ProductsCatalog() {
               ))}
             </div>
           ) : (
-            <div className="liquid-glass rounded-3xl text-center py-14 px-6">
+            <div className="liquid-glass rounded-3xl text-center py-14 px-6 border border-gold/25">
               <h3 className="text-xl font-bold font-heading text-primary mb-2">
                 No products found
               </h3>
-              <p className="text-sm text-gray-500 mb-6">
+              <p className="text-sm text-muted mb-6">
                 Try adjusting your filters or search query to discover matching frames.
               </p>
-              <Button className="rounded-full px-6" onClick={clearAllFilters}>
+              <Button variant="promo" className="rounded-full px-6" onClick={clearAllFilters}>
                 Clear All Filters
               </Button>
             </div>

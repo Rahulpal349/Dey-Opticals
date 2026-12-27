@@ -21,17 +21,17 @@ export default function WishlistPage() {
   if (wishlist.length === 0) {
     return (
       <div className="container mx-auto px-4 py-24 flex flex-col items-center justify-center text-center min-h-[65vh]">
-        <div className="w-20 h-20 liquid-glass rounded-full flex items-center justify-center mb-5">
-          <Heart className="w-9 h-9 text-gray-400" />
+        <div className="w-20 h-20 liquid-glass rounded-full flex items-center justify-center mb-5 border border-gold/30">
+          <Heart className="w-9 h-9 text-signature/70" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold font-heading text-primary mb-3">
           Your wishlist is empty
         </h1>
-        <p className="text-sm text-gray-500 mb-7 max-w-md">
+        <p className="text-sm text-muted mb-7 max-w-md">
           Save frames you love and move them to your cart whenever you&apos;re ready.
         </p>
         <Link href="/products">
-          <Button size="lg" className="font-semibold rounded-full px-8">
+          <Button variant="promo" size="lg" className="font-semibold rounded-full px-8">
             Explore Products
           </Button>
         </Link>
@@ -49,9 +49,9 @@ export default function WishlistPage() {
         {wishlist.map((item) => (
           <div
             key={item.id}
-            className="liquid-glass rounded-2xl overflow-hidden group flex flex-col"
+            className="liquid-glass rounded-2xl overflow-hidden group flex flex-col border border-gold/25"
           >
-            <div className="relative aspect-[4/3] bg-slate-100">
+            <div className="relative aspect-[4/3] bg-soft">
               <Link href={`/products/${item.slug}`}>
                 <Image
                   src={item.image || '/banner1.jpg'}
@@ -67,7 +67,7 @@ export default function WishlistPage() {
                   removeFromWishlist(item.id);
                   toast.success('Removed from wishlist');
                 }}
-                className="absolute top-2 right-2 p-2 liquid-glass-strong rounded-full text-red-500 hover:bg-red-50 transition-colors z-10"
+                className="absolute top-2 right-2 p-2 liquid-glass-strong rounded-full text-signature hover:bg-signature/10 transition-colors z-10"
                 aria-label={`Remove ${item.name} from wishlist`}
               >
                 <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -75,7 +75,7 @@ export default function WishlistPage() {
             </div>
             <div className="p-3 sm:p-4 flex flex-col flex-1">
               <Link href={`/products/${item.slug}`}>
-                <h3 className="font-semibold text-xs sm:text-sm md:text-base text-text line-clamp-1 mb-1 group-hover:text-primary transition-colors">
+                <h3 className="font-heading font-semibold text-xs sm:text-sm md:text-base text-primary line-clamp-1 mb-1 group-hover:text-signature transition-colors">
                   {item.name}
                 </h3>
               </Link>
@@ -84,7 +84,7 @@ export default function WishlistPage() {
               </span>
 
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 className="w-full mt-auto flex items-center gap-1.5 text-xs sm:text-sm"
                 onClick={() => {

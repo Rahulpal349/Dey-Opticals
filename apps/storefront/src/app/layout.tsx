@@ -17,6 +17,7 @@ const poppins = Poppins({
 
 const inter = Inter({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-inter',
 });
 
@@ -24,7 +25,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#121a2f',
+  themeColor: '#151C30',
 };
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://deyopticals.com';
@@ -92,7 +93,7 @@ export default function RootLayout({
           position="top-center"
           toastOptions={{
             duration: 3000,
-            className: 'text-sm font-medium rounded-2xl shadow-glass',
+            className: 'text-sm font-medium rounded-2xl shadow-glass bg-white text-primary border border-gold/30',
           }}
         />
       </body>
