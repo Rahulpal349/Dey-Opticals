@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Button } from './Button';
 
 export const CookieConsent = () => {
@@ -21,16 +22,20 @@ export const CookieConsent = () => {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white border-t p-4 md:p-6 z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
-      <div className="container mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex-1 text-sm text-gray-600">
-          We use cookies to improve your experience on our site and to analyze web traffic. By clicking &quot;Accept&quot;, you agree to our use of cookies as described in our <a href="/privacy-policy" className="text-primary underline hover:text-primary/80">Privacy Policy</a>.
+    <div className="fixed bottom-24 left-3 right-3 rounded-2xl md:rounded-none md:bottom-0 md:left-0 md:right-0 liquid-glass-strong p-4 md:p-5 z-40">
+      <div className="container mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4">
+        <div className="flex-1 text-xs sm:text-sm text-gray-700">
+          We use cookies to improve your experience and keep your session secure. See our{' '}
+          <Link href="/privacy-policy" className="text-primary font-medium underline hover:text-primary/80">
+            Privacy Policy
+          </Link>
+          .
         </div>
-        <div className="flex gap-4 shrink-0">
-          <Button variant="outline" onClick={() => setIsVisible(false)}>
+        <div className="flex gap-2.5 shrink-0 w-full md:w-auto justify-end">
+          <Button size="sm" variant="outline" onClick={() => setIsVisible(false)}>
             Decline
           </Button>
-          <Button onClick={handleAccept}>
+          <Button size="sm" onClick={handleAccept}>
             Accept
           </Button>
         </div>

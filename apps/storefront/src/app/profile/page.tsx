@@ -4,13 +4,13 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/store/useStore';
 import { Button } from '@/components/ui/Button';
-import { User as UserIcon, MapPin, Package, LogOut } from 'lucide-react';
+import { User as UserIcon, MapPin, Package, Heart, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user, setUser } = useStore();
+  const { user, setUser, wishlist } = useStore();
   const [activeTab, setActiveTab] = useState<'details' | 'addresses' | 'orders'>('details');
   const [mounted, setMounted] = useState(false);
   const [phone, setPhone] = useState('');
@@ -41,7 +41,11 @@ export default function ProfilePage() {
   }, [user]);
 
   if (!mounted || !user) {
-    return <div className="min-h-[60vh] flex items-center justify-center">Loading profile...</div>;
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center text-gray-500">
+        Loading account...
+      </div>
+    );
   }
 
   const handleUpdateDetails = async () => {
@@ -72,40 +76,73 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-12 min-h-[70vh]">
-      <div className="flex flex-col md:flex-row gap-8">
+    <div className="container mx-auto px-3 sm:px-4 py-8 sm:py-12 min-h-[70vh]">
+      <div className="flex flex-col md:flex-row gap-6 md:gap-8">
         {/* Sidebar */}
         <div className="w-full md:w-64 shrink-0">
-          <div className="bg-white border rounded-xl p-6 shadow-sm mb-4">
-            <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center text-2xl font-bold mb-4">
+          <div className="liquid-glass rounded-3xl p-5 mb-4 flex md:block items-center gap-4">
+            <div className="w-14 h-14 md:w-16 md:h-16 bg-primary text-white rounded-full flex items-center justify-center text-xl md:text-2xl font-bold md:mb-4 shrink-0">
               {user.name.charAt(0).toUpperCase()}
             </div>
-            <h2 className="font-bold font-heading text-lg">{user.name}</h2>
-            <p className="text-gray-500 text-sm truncate">{user.email}</p>
+            <div className="min-w-0">
+              <h2 className="font-bold font-heading text-lg text-primary truncate">
+                {user.name}
+              </h2>
+              <p className="text-gray-500 text-xs sm:text-sm truncate">{user.email}</p>
+            </div>
           </div>
 
-          <nav className="flex flex-col space-y-1">
+          <nav className="grid grid-cols-2 md:flex md:flex-col gap-2">
             <button
+              type="button"
               onClick={() => setActiveTab('details')}
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'details' ? 'bg-primary text-white' : 'hover:bg-gray-100 text-gray-700'}`}
+              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-colors ${
+                activeTab === 'details'
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'liquid-glass text-gray-700 hover:bg-white'
+              }`}
             >
-              <UserIcon className="w-4 h-4" /> My Details
+              <UserIcon className="w-4 h-4 shrink-0" /> My Details
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab('addresses')}
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'addresses' ? 'bg-primary text-white' : 'hover:bg-gray-100 text-gray-700'}`}
+              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-colors ${
+                activeTab === 'addresses'
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'liquid-glass text-gray-700 hover:bg-white'
+              }`}
             >
-              <MapPin className="w-4 h-4" /> Saved Addresses
+              <MapPin className="w-4 h-4 shrink-0" /> Addresses
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab('orders')}
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'orders' ? 'bg-primary text-white' : 'hover:bg-gray-100 text-gray-700'}`}
+              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-colors ${
+                activeTab === 'orders'
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'liquid-glass text-gray-700 hover:bg-white'
+              }`}
             >
-              <Package className="w-4 h-4" /> Order History
+              <Package className="w-4 h-4 shrink-0" /> Orders
             </button>
+            <Link
+              href="/wishlist"
+              className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold liquid-glass text-gray-700 hover:bg-white transition-colors"
+            >
+              <span className="flex items-center gap-2.5">
+                <Heart className="w-4 h-4 shrink-0" /> Wishlist
+              </span>
+              {wishlist.length > 0 && (
+                <span className="text-[11px] bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                  {wishlist.length}
+                </span>
+              )}
+            </Link>
             <button
+              type="button"
               onClick={handleLogout}
-              className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 transition-colors mt-4"
+              className="col-span-2 md:col-span-1 flex items-center justify-center md:justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-red-600 bg-red-50/80 hover:bg-red-100 transition-colors md:mt-2"
             >
               <LogOut className="w-4 h-4" /> Logout
             </button>
@@ -114,30 +151,48 @@ export default function ProfilePage() {
 
         {/* Content Area */}
         <div className="flex-1">
-          <div className="bg-white border rounded-xl p-6 md:p-8 shadow-sm min-h-full">
+          <div className="liquid-glass rounded-3xl p-5 sm:p-8 min-h-full">
             {activeTab === 'details' && (
               <div>
-                <h3 className="text-2xl font-bold font-heading mb-6">My Details</h3>
+                <h3 className="text-xl sm:text-2xl font-bold font-heading text-primary mb-5">
+                  My Details
+                </h3>
                 <div className="space-y-4 max-w-md">
                   <div className="space-y-1">
-                    <label className="text-sm font-medium text-gray-500">Full Name</label>
-                    <input type="text" value={user.name} className="w-full border rounded-md px-3 py-2 bg-gray-50" readOnly />
+                    <label className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      value={user.name}
+                      className="w-full border border-white rounded-xl px-3.5 py-2.5 bg-white/60 text-sm"
+                      readOnly
+                    />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-sm font-medium text-gray-500">Email Address</label>
-                    <input type="email" value={user.email} className="w-full border rounded-md px-3 py-2 bg-gray-50" readOnly />
+                    <label className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      Email Address
+                    </label>
+                    <input
+                      type="email"
+                      value={user.email}
+                      className="w-full border border-white rounded-xl px-3.5 py-2.5 bg-white/60 text-sm"
+                      readOnly
+                    />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-sm font-medium text-gray-500">Phone Number</label>
+                    <label className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      Phone Number
+                    </label>
                     <input
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="Add phone number"
-                      className="w-full border rounded-md px-3 py-2 focus:ring-primary focus:border-primary"
+                      placeholder="Add 10-digit phone number"
+                      className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 bg-white/90 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none"
                     />
                   </div>
-                  <Button className="mt-4" onClick={handleUpdateDetails} disabled={saving}>
+                  <Button className="mt-2 rounded-xl" onClick={handleUpdateDetails} disabled={saving}>
                     {saving ? 'Updating...' : 'Update Details'}
                   </Button>
                 </div>
@@ -146,14 +201,19 @@ export default function ProfilePage() {
 
             {activeTab === 'addresses' && (
               <div>
-                <div className="flex justify-between items-center mb-6">
-                  <h3 className="text-2xl font-bold font-heading">Saved Addresses</h3>
+                <div className="flex justify-between items-center mb-5">
+                  <h3 className="text-xl sm:text-2xl font-bold font-heading text-primary">
+                    Saved Addresses
+                  </h3>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {user.addresses && user.addresses.length > 0 ? (
                     user.addresses.map((addr) => (
-                      <div key={addr.id} className="border rounded-xl p-4 space-y-1 text-sm">
+                      <div
+                        key={addr.id}
+                        className="bg-white/75 border border-white rounded-2xl p-4 space-y-1 text-sm"
+                      >
                         <p className="font-semibold text-gray-900">{addr.name}</p>
                         <p className="text-gray-600">{addr.address}</p>
                         <p className="text-gray-600">
@@ -163,9 +223,9 @@ export default function ProfilePage() {
                       </div>
                     ))
                   ) : (
-                    <div className="border border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center text-center text-gray-500">
+                    <div className="border border-dashed border-gray-300 rounded-2xl p-8 flex flex-col items-center justify-center text-center text-gray-500 bg-white/40">
                       <MapPin className="w-8 h-8 mb-2 opacity-50" />
-                      <p className="font-medium">No saved addresses yet</p>
+                      <p className="font-medium text-sm">No saved addresses yet</p>
                     </div>
                   )}
                 </div>
@@ -174,15 +234,26 @@ export default function ProfilePage() {
 
             {activeTab === 'orders' && (
               <div>
-                <div className="flex justify-between items-center mb-6">
-                  <h3 className="text-2xl font-bold font-heading">Order History</h3>
+                <div className="flex justify-between items-center mb-5">
+                  <h3 className="text-xl sm:text-2xl font-bold font-heading text-primary">
+                    Order History
+                  </h3>
                   <Link href="/orders">
-                    <Button variant="outline" size="sm">View All Orders</Button>
+                    <Button variant="outline" size="sm">
+                      View All Orders
+                    </Button>
                   </Link>
                 </div>
-                <div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed">
-                  <Package className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                  <p className="text-gray-500 font-medium">Click &quot;View All Orders&quot; to see your history.</p>
+                <div className="text-center py-10 bg-white/50 rounded-2xl border border-dashed border-gray-300">
+                  <Package className="w-10 h-10 text-gray-400 mx-auto mb-3" />
+                  <p className="text-sm text-gray-600 font-medium mb-4">
+                    View tracking updates and details for all your orders.
+                  </p>
+                  <Link href="/orders">
+                    <Button size="sm" className="rounded-full px-6">
+                      Open Order History
+                    </Button>
+                  </Link>
                 </div>
               </div>
             )}

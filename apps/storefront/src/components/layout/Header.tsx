@@ -1,15 +1,19 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Search, Heart, ShoppingCart, User, Menu, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Search, Heart, ShoppingCart, User, X, ArrowRight } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 
 export const Header: React.FC = () => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const router = useRouter();
   const { cart, wishlist, user, setUser } = useStore();
   const [mounted, setMounted] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -25,6 +29,23 @@ export const Header: React.FC = () => {
       .catch(() => {});
   }, [setUser]);
 
+  useEffect(() => {
+    if (isSearchOpen) {
+      setTimeout(() => searchInputRef.current?.focus(), 50);
+    }
+  }, [isSearchOpen]);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    setIsSearchOpen(false);
+    if (q) {
+      router.push(`/products?search=${encodeURIComponent(q)}`);
+    } else {
+      router.push('/products');
+    }
+  };
+
   const cartCount = mounted ? cart.reduce((acc, item) => acc + item.quantity, 0) : 0;
   const wishlistCount = mounted ? wishlist.length : 0;
 
@@ -36,94 +57,160 @@ export const Header: React.FC = () => {
     { name: 'Offers', href: '/products?offer=true' },
   ];
 
+  const quickTags = ['Aviator', 'Wayfarer', 'Blue Block', 'Cat Eye', 'Titanium'];
+
   return (
-    <header className="sticky top-0 z-50 w-full bg-white border-b shadow-sm">
-      <div className="container mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
-        <div className="flex items-center">
-          <Link href="/" className="flex items-center gap-3">
-            <Image src="/logo.png" alt="Dey Opticals Logo" width={32} height={32} className="rounded-full" />
-            <span className="text-2xl font-bold font-heading text-primary">Dey Opticals</span>
+    <>
+      <header className="sticky top-0 z-40 w-full liquid-glass border-b border-white/60">
+        <div className="container mx-auto px-3 sm:px-4 md:px-6 h-14 md:h-16 flex items-center justify-between gap-2">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Image
+              src="/logo.png"
+              alt="Dey Opticals Logo"
+              width={32}
+              height={32}
+              className="rounded-full shrink-0 w-7 h-7 sm:w-8 sm:h-8 ring-1 ring-primary/10"
+            />
+            <span className="text-lg sm:text-xl md:text-2xl font-bold font-heading text-primary truncate">
+              Dey Opticals
+            </span>
           </Link>
-        </div>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-6">
-          {navLinks.map((link) => (
-            <Link key={link.name} href={link.href} className="text-sm font-medium text-text hover:text-accent transition-colors">
-              {link.name}
-            </Link>
-          ))}
-        </nav>
-
-        {/* Icons */}
-        <div className="flex items-center gap-4">
-          <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-            <Search className="w-5 h-5 text-text" />
-          </button>
-          
-          <Link href="/wishlist" className="p-2 hover:bg-gray-100 rounded-full transition-colors relative hidden sm:block">
-            <Heart className="w-5 h-5 text-text" />
-            {wishlistCount > 0 && (
-              <span className="absolute top-0 right-0 inline-flex items-center justify-center w-4 h-4 text-[10px] font-bold text-white bg-primary rounded-full">
-                {wishlistCount}
-              </span>
-            )}
-          </Link>
-          
-          <Link href="/cart" className="p-2 hover:bg-gray-100 rounded-full transition-colors relative">
-            <ShoppingCart className="w-5 h-5 text-text" />
-            {cartCount > 0 && (
-              <span className="absolute top-0 right-0 inline-flex items-center justify-center w-4 h-4 text-[10px] font-bold text-white bg-primary rounded-full">
-                {cartCount}
-              </span>
-            )}
-          </Link>
-          
-          {user ? (
-            <Link href="/profile" className="hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 text-primary font-bold hover:bg-primary/20 transition-colors">
-              {user.name.charAt(0).toUpperCase()}
-            </Link>
-          ) : (
-            <Link href="/login" className="p-2 hover:bg-gray-100 rounded-full transition-colors hidden sm:block">
-              <User className="w-5 h-5 text-text" />
-            </Link>
-          )}
-
-          {/* Mobile Menu Button */}
-          <button 
-            className="md:hidden p-2 hover:bg-gray-100 rounded-full transition-colors"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            {isMobileMenuOpen ? <X className="w-5 h-5 text-text" /> : <Menu className="w-5 h-5 text-text" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Navigation */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden border-t bg-white">
-          <nav className="flex flex-col py-4 px-4 space-y-4">
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
             {navLinks.map((link) => (
-              <Link 
-                key={link.name} 
-                href={link.href} 
-                className="text-base font-medium text-text hover:text-accent transition-colors"
-                onClick={() => setIsMobileMenuOpen(false)}
+              <Link
+                key={link.name}
+                href={link.href}
+                className="text-sm font-medium text-text hover:text-accent transition-colors whitespace-nowrap"
               >
                 {link.name}
               </Link>
             ))}
-            <div className="flex items-center gap-4 pt-4 border-t">
-              <button className="flex items-center gap-2 text-sm font-medium text-text">
-                <Heart className="w-5 h-5" /> Wishlist
-              </button>
-              <button className="flex items-center gap-2 text-sm font-medium text-text">
-                <User className="w-5 h-5" /> Profile
+          </nav>
+
+          {/* Action Icons */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsSearchOpen(true)}
+              className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/70 active:scale-95 transition-all"
+              aria-label="Search eyewear"
+            >
+              <Search className="w-5 h-5 text-primary" />
+            </button>
+
+            <Link
+              href="/wishlist"
+              className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/70 active:scale-95 transition-all relative"
+              aria-label="Wishlist"
+            >
+              <Heart className="w-5 h-5 text-primary" />
+              {wishlistCount > 0 && (
+                <span className="absolute top-1 right-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 text-[10px] font-bold text-white bg-primary rounded-full">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
+
+            <Link
+              href="/cart"
+              className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/70 active:scale-95 transition-all relative"
+              aria-label="Shopping cart"
+            >
+              <ShoppingCart className="w-5 h-5 text-primary" />
+              {cartCount > 0 && (
+                <span className="absolute top-1 right-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 text-[10px] font-bold text-white bg-primary rounded-full">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+
+            {mounted && user ? (
+              <Link
+                href="/profile"
+                className="w-9 h-9 ml-0.5 flex items-center justify-center rounded-full bg-primary text-white text-sm font-bold shadow-sm hover:bg-primary/90 active:scale-95 transition-all"
+                aria-label="My account"
+              >
+                {user.name.charAt(0).toUpperCase()}
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/70 active:scale-95 transition-all"
+                aria-label="Sign in"
+              >
+                <User className="w-5 h-5 text-primary" />
+              </Link>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Glass Search Overlay */}
+      {isSearchOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/35 backdrop-blur-sm flex items-start justify-center p-3 sm:p-6 pt-16 sm:pt-20 animate-fade-in"
+          onClick={() => setIsSearchOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search Dey Opticals"
+        >
+          <div
+            className="w-full max-w-xl liquid-glass-strong rounded-3xl p-4 sm:p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                Search Eyewear
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsSearchOpen(false)}
+                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-black/5 transition-colors"
+                aria-label="Close search"
+              >
+                <X className="w-4 h-4 text-gray-600" />
               </button>
             </div>
-          </nav>
+            <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search frames, sunglasses, brands..."
+                  className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/85 border border-gray-200/80 text-sm text-text focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
+                />
+              </div>
+              <button
+                type="submit"
+                className="h-11 px-4 rounded-2xl bg-primary text-white text-sm font-semibold flex items-center gap-1.5 hover:bg-primary/90 active:scale-95 transition-all shrink-0"
+              >
+                <span className="hidden sm:inline">Search</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {quickTags.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => {
+                    setIsSearchOpen(false);
+                    router.push(`/products?search=${encodeURIComponent(tag)}`);
+                  }}
+                  className="px-3 py-1.5 rounded-full bg-white/80 border border-white text-xs font-medium text-primary hover:bg-primary hover:text-white transition-colors"
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
-    </header>
+    </>
   );
 };

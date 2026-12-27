@@ -1,201 +1,371 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, Suspense, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { SlidersHorizontal, X, Search } from 'lucide-react';
 import { ProductCard } from '@/components/ui/ProductCard';
-import { SlidersHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import type { ProductDTO } from '@/shared/types/database';
+
+const CATEGORIES = [
+  { id: 'eyeglasses', label: 'Eyeglasses' },
+  { id: 'sunglasses', label: 'Sunglasses' },
+  { id: 'contact-lenses', label: 'Contact Lenses' },
+  { id: 'kids-glasses', label: 'Kids Glasses' },
+  { id: 'computer-glasses', label: 'Computer Glasses' },
+  { id: 'reading-glasses', label: 'Reading Glasses' },
+  { id: 'sports-glasses', label: 'Sports Glasses' },
+];
+
+const SHAPES = ['rectangle', 'cat-eye', 'aviator', 'geometric', 'round', 'clubmaster', 'square'];
 
 function ProductsCatalog() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  
-  const [products, setProducts] = useState<any[]>([]);
+
+  const [products, setProducts] = useState<ProductDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  
-  // Filter States
+
+  const initialCategory = searchParams.get('category');
+  const initialShape = searchParams.get('shape');
   const [categories, setCategories] = useState<string[]>(
-    searchParams.get('category')?.split(',') || []
+    initialCategory ? initialCategory.split(',').filter(Boolean) : []
   );
   const [shapes, setShapes] = useState<string[]>(
-    searchParams.get('shape')?.split(',') || []
+    initialShape ? initialShape.split(',').filter(Boolean) : []
   );
   const [onOffer, setOnOffer] = useState(searchParams.get('offer') === 'true');
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
   const [sort, setSort] = useState(searchParams.get('sort') || 'newest');
-
-  const CATEGORIES = [
-    { id: 'eyeglasses', label: 'Eyeglasses' },
-    { id: 'sunglasses', label: 'Sunglasses' },
-    { id: 'contact-lenses', label: 'Contact Lenses' },
-    { id: 'kids-glasses', label: 'Kids Glasses' },
-    { id: 'computer-glasses', label: 'Computer Glasses' },
-    { id: 'reading-glasses', label: 'Reading Glasses' },
-    { id: 'sports-glasses', label: 'Sports Glasses' },
-  ];
-
-  const SHAPES = ['rectangle', 'cat-eye', 'aviator', 'geometric', 'round', 'clubmaster', 'square'];
 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
 
+  // Sync URL query params when navigating via Header / Bottom Nav / Search
   useEffect(() => {
-    // Reset page to 1 when filters change
+    const cat = searchParams.get('category');
+    const shp = searchParams.get('shape');
+    const off = searchParams.get('offer') === 'true';
+    const q = searchParams.get('search') || '';
+    const srt = searchParams.get('sort') || 'newest';
+
+    setCategories(cat ? cat.split(',').filter(Boolean) : []);
+    setShapes(shp ? shp.split(',').filter(Boolean) : []);
+    setOnOffer(off);
+    setSearchTerm(q);
+    setSort(srt);
     setPage(1);
-  }, [categories, shapes, onOffer, sort]);
+  }, [searchParams]);
+
+  const fetchProducts = useCallback(
+    async (isReset: boolean) => {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams();
+        if (categories.length) params.set('category', categories.join(','));
+        if (shapes.length) params.set('shape', shapes.join(','));
+        if (onOffer) params.set('offer', 'true');
+        if (searchTerm.trim()) params.set('search', searchTerm.trim());
+        if (sort) params.set('sort', sort);
+        params.set('page', page.toString());
+
+        const res = await fetch(`/api/products?${params.toString()}`);
+        if (!res.ok) throw new Error('Failed to fetch');
+        const data = await res.json();
+
+        if (isReset) {
+          setProducts(data.products ?? []);
+        } else {
+          setProducts((prev) => [...prev, ...(data.products ?? [])]);
+        }
+        setTotalPages(data.totalPages ?? 1);
+        setTotal(data.total ?? 0);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [categories, shapes, onOffer, searchTerm, sort, page]
+  );
 
   useEffect(() => {
-    fetchProducts(page === 1); // pass true if resetting
-    const params = new URLSearchParams();
-    if (categories.length) params.set('category', categories.join(','));
-    if (shapes.length) params.set('shape', shapes.join(','));
-    if (onOffer) params.set('offer', 'true');
-    if (sort !== 'newest') params.set('sort', sort);
-    
-    router.replace(`/products?${params.toString()}`, { scroll: false });
-  }, [categories, shapes, onOffer, sort, page]);
+    fetchProducts(page === 1);
+  }, [fetchProducts, page]);
 
-  const fetchProducts = async (isReset = false) => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (categories.length) params.set('category', categories.join(','));
-      if (shapes.length) params.set('shape', shapes.join(','));
-      if (onOffer) params.set('offer', 'true');
-      if (sort) params.set('sort', sort);
-      params.set('page', page.toString());
-      
-      const res = await fetch(`/api/products?${params.toString()}`);
-      if (!res.ok) throw new Error('Failed to fetch');
-      const data = await res.json();
-      
-      if (isReset) {
-        setProducts(data.products);
-      } else {
-        setProducts(prev => [...prev, ...data.products]);
-      }
-      setTotalPages(data.totalPages);
-      setTotal(data.total);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
+  const pushUrlParams = (
+    nextCategories: string[],
+    nextShapes: string[],
+    nextOffer: boolean,
+    nextSearch: string,
+    nextSort: string
+  ) => {
+    const params = new URLSearchParams();
+    if (nextCategories.length) params.set('category', nextCategories.join(','));
+    if (nextShapes.length) params.set('shape', nextShapes.join(','));
+    if (nextOffer) params.set('offer', 'true');
+    if (nextSearch.trim()) params.set('search', nextSearch.trim());
+    if (nextSort !== 'newest') params.set('sort', nextSort);
+    const qs = params.toString();
+    router.replace(qs ? `/products?${qs}` : '/products', { scroll: false });
   };
 
   const handleCategoryChange = (cat: string) => {
-    setCategories(prev => 
-      prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]
-    );
+    const next = categories.includes(cat)
+      ? categories.filter((c) => c !== cat)
+      : [...categories, cat];
+    setCategories(next);
+    setPage(1);
+    pushUrlParams(next, shapes, onOffer, searchTerm, sort);
+  };
+
+  const handleQuickCollection = (cat: string | null, offerFlag = false) => {
+    const nextCategories = cat ? [cat] : [];
+    setCategories(nextCategories);
+    setOnOffer(offerFlag);
+    setPage(1);
+    pushUrlParams(nextCategories, shapes, offerFlag, searchTerm, sort);
   };
 
   const handleShapeChange = (shape: string) => {
-    setShapes(prev => 
-      prev.includes(shape) ? prev.filter(s => s !== shape) : [...prev, shape]
-    );
+    const next = shapes.includes(shape)
+      ? shapes.filter((s) => s !== shape)
+      : [...shapes, shape];
+    setShapes(next);
+    setPage(1);
+    pushUrlParams(categories, next, onOffer, searchTerm, sort);
+  };
+
+  const clearAllFilters = () => {
+    setCategories([]);
+    setShapes([]);
+    setOnOffer(false);
+    setSearchTerm('');
+    setSort('newest');
+    setPage(1);
+    router.replace('/products', { scroll: false });
   };
 
   const FilterSidebar = () => (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <div>
-        <h3 className="font-semibold mb-4 text-lg">Categories</h3>
+        <h3 className="font-semibold mb-3 text-base text-primary">Categories</h3>
         <div className="flex flex-col gap-2">
-          {CATEGORIES.map(cat => (
-            <label key={cat.id} className="flex items-center gap-2 cursor-pointer">
-              <input 
-                type="checkbox" 
+          {CATEGORIES.map((cat) => (
+            <label key={cat.id} className="flex items-center gap-2.5 cursor-pointer py-0.5">
+              <input
+                type="checkbox"
                 checked={categories.includes(cat.id)}
                 onChange={() => handleCategoryChange(cat.id)}
                 className="w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary"
               />
-              <span className="text-gray-700">{cat.label}</span>
+              <span className="text-sm text-gray-700">{cat.label}</span>
             </label>
           ))}
         </div>
       </div>
 
       <div>
-        <h3 className="font-semibold mb-4 text-lg">Frame Shape</h3>
+        <h3 className="font-semibold mb-3 text-base text-primary">Frame Shape</h3>
         <div className="flex flex-col gap-2">
-          {SHAPES.map(shape => (
-            <label key={shape} className="flex items-center gap-2 cursor-pointer capitalize">
-              <input 
-                type="checkbox" 
+          {SHAPES.map((shape) => (
+            <label key={shape} className="flex items-center gap-2.5 cursor-pointer capitalize py-0.5">
+              <input
+                type="checkbox"
                 checked={shapes.includes(shape)}
                 onChange={() => handleShapeChange(shape)}
                 className="w-4 h-4 text-primary rounded border-gray-300 focus:ring-primary"
               />
-              <span className="text-gray-700">{shape.replace('-', ' ')}</span>
+              <span className="text-sm text-gray-700">{shape.replace('-', ' ')}</span>
             </label>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input 
-            type="checkbox" 
+        <label className="flex items-center gap-2.5 cursor-pointer">
+          <input
+            type="checkbox"
             checked={onOffer}
-            onChange={() => setOnOffer(!onOffer)}
-            className="w-5 h-5 text-accent rounded border-gray-300 focus:ring-accent"
+            onChange={() => {
+              const next = !onOffer;
+              setOnOffer(next);
+              setPage(1);
+              pushUrlParams(categories, shapes, next, searchTerm, sort);
+            }}
+            className="w-4 h-4 text-accent rounded border-gray-300 focus:ring-accent"
           />
-          <span className="font-semibold text-lg">On Offer Only</span>
+          <span className="font-semibold text-sm text-primary">On Offer Only</span>
         </label>
       </div>
     </div>
   );
 
   return (
-    <div className="container mx-auto px-4 md:px-6 py-8 min-h-screen">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold font-heading text-primary">Our Collection</h1>
-        <div className="flex items-center gap-4">
-          <span className="text-sm text-gray-500 hidden md:block">
-            {total} Results
-          </span>
-          <select 
-            className="border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
+    <div className="container mx-auto px-3 sm:px-4 md:px-6 py-5 sm:py-8 min-h-screen animate-fade-in">
+      {/* Header + Search + Controls */}
+      <div className="flex flex-col gap-3.5 mb-5 sm:mb-7">
+        <div className="flex justify-between items-center gap-3">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold font-heading text-primary">
+              Our Collection
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-500">
+              {total} {total === 1 ? 'frame' : 'frames'} available
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <select
+              className="liquid-glass rounded-xl px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              value={sort}
+              onChange={(e) => {
+                const nextSort = e.target.value;
+                setSort(nextSort);
+                setPage(1);
+                pushUrlParams(categories, shapes, onOffer, searchTerm, nextSort);
+              }}
+              aria-label="Sort products"
+            >
+              <option value="newest">Newest</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className="md:hidden flex items-center gap-1.5 rounded-xl liquid-glass"
+              onClick={() => setMobileFiltersOpen(true)}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Filter</span>
+            </Button>
+          </div>
+        </div>
+
+        {/* Inline Collection Search */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setPage(1);
+            pushUrlParams(categories, shapes, onOffer, searchTerm, sort);
+          }}
+          className="liquid-glass rounded-2xl p-1.5 pl-3 flex items-center gap-2 md:max-w-md"
+        >
+          <Search className="w-4 h-4 text-gray-400 shrink-0" />
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Filter by product name..."
+            className="flex-1 min-w-0 bg-transparent text-sm focus:outline-none py-1.5"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm('');
+                setPage(1);
+                pushUrlParams(categories, shapes, onOffer, '', sort);
+              }}
+              className="p-1.5 text-gray-400 hover:text-primary"
+              aria-label="Clear search"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </form>
+
+        {/* Horizontal Collection Pills */}
+        <div className="flex overflow-x-auto pb-1 gap-2 snap-x scrollbar-hide">
+          <button
+            type="button"
+            onClick={() => handleQuickCollection(null, false)}
+            className={`snap-start shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition-all ${
+              categories.length === 0 && !onOffer
+                ? 'bg-primary text-white shadow-sm'
+                : 'liquid-glass text-primary hover:bg-white'
+            }`}
           >
-            <option value="newest">Newest Arrivals</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
-          </select>
-          <Button 
-            variant="outline" 
-            className="md:hidden flex items-center gap-2"
-            onClick={() => setMobileFiltersOpen(true)}
+            All
+          </button>
+          {CATEGORIES.map((cat) => {
+            const active = categories.includes(cat.id) && categories.length === 1 && !onOffer;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => handleQuickCollection(cat.id, false)}
+                className={`snap-start shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition-all ${
+                  active
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'liquid-glass text-primary hover:bg-white'
+                }`}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => handleQuickCollection(null, true)}
+            className={`snap-start shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold transition-all ${
+              onOffer && categories.length === 0
+                ? 'bg-accent text-white shadow-sm'
+                : 'liquid-glass text-primary hover:bg-white'
+            }`}
           >
-            <SlidersHorizontal className="w-4 h-4" /> Filters
-          </Button>
+            Offers
+          </button>
         </div>
       </div>
 
       <div className="flex flex-col md:flex-row gap-8">
         {/* Desktop Sidebar */}
-        <aside className="hidden md:block w-64 shrink-0">
-          <FilterSidebar />
+        <aside className="hidden md:block w-60 shrink-0">
+          <div className="liquid-glass rounded-3xl p-5 sticky top-24">
+            <FilterSidebar />
+          </div>
         </aside>
 
-        {/* Mobile Drawer Overlay */}
+        {/* Mobile Liquid Glass Filter Bottom Sheet */}
         {mobileFiltersOpen && (
-          <div className="fixed inset-0 z-50 flex md:hidden">
-            <div className="fixed inset-0 bg-black/50" onClick={() => setMobileFiltersOpen(false)} />
-            <div className="relative w-4/5 max-w-sm bg-white h-full shadow-xl flex flex-col">
-              <div className="flex justify-between items-center p-4 border-b">
-                <h2 className="text-lg font-bold">Filters</h2>
-                <button onClick={() => setMobileFiltersOpen(false)}>
-                  <X className="w-6 h-6 text-gray-500" />
+          <div
+            className="fixed inset-0 z-50 flex items-end md:hidden bg-slate-950/40 backdrop-blur-sm"
+            onClick={() => setMobileFiltersOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter products"
+          >
+            <div
+              className="w-full liquid-glass-strong rounded-t-3xl p-5 pb-safe max-h-[82vh] flex flex-col animate-sheet-up"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-3" />
+              <div className="flex justify-between items-center pb-3 mb-4 border-b border-gray-200/70">
+                <h2 className="text-lg font-bold font-heading text-primary">Filters</h2>
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(false)}
+                  className="w-8 h-8 rounded-full bg-white/80 flex items-center justify-center"
+                  aria-label="Close filters"
+                >
+                  <X className="w-4 h-4 text-gray-600" />
                 </button>
               </div>
-              <div className="p-4 overflow-y-auto flex-1">
+              <div className="overflow-y-auto flex-1 pr-1">
                 <FilterSidebar />
               </div>
-              <div className="p-4 border-t">
-                <Button className="w-full" onClick={() => setMobileFiltersOpen(false)}>
-                  Apply Filters
+              <div className="pt-4 mt-4 border-t border-gray-200/70 grid grid-cols-2 gap-2.5">
+                <Button variant="outline" onClick={clearAllFilters}>
+                  Reset
+                </Button>
+                <Button onClick={() => setMobileFiltersOpen(false)}>
+                  Show {total} Results
                 </Button>
               </div>
             </div>
@@ -203,31 +373,45 @@ function ProductsCatalog() {
         )}
 
         {/* Product Grid */}
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           {products.length > 0 ? (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {products.map(product => (
-                  <div key={product.id} onClick={() => router.push(`/products/${product.slug}`)} className="cursor-pointer group">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 md:gap-6">
+                {products.map((product) => (
+                  <Link
+                    key={product.id}
+                    href={`/products/${product.slug}`}
+                    className="block h-full"
+                  >
                     <ProductCard
                       id={product.id}
+                      slug={product.slug}
                       brand={product.brand}
                       name={product.name}
                       price={product.price}
                       mrp={product.mrp}
-                      image={product.images[0]}
+                      image={product.images?.[0] || '/banner1.jpg'}
                       discountPercent={product.discountPercent}
-                      badge={product.isNewArrival ? "NEW" : (product.stockCount < 10 && product.stockCount > 0 ? "Few Left" : "")}
+                      frameShape={product.frameShape}
+                      description={product.description}
+                      badge={
+                        product.isNewArrival
+                          ? 'NEW'
+                          : product.stockCount < 10 && product.stockCount > 0
+                          ? 'Few Left'
+                          : ''
+                      }
                     />
-                  </div>
+                  </Link>
                 ))}
               </div>
-              
+
               {page < totalPages && (
-                <div className="mt-12 flex justify-center">
-                  <Button 
-                    variant="outline" 
-                    onClick={() => setPage(p => p + 1)}
+                <div className="mt-10 flex justify-center">
+                  <Button
+                    variant="outline"
+                    className="rounded-full px-8"
+                    onClick={() => setPage((p) => p + 1)}
                     disabled={loading}
                   >
                     {loading ? 'Loading...' : 'Load More'}
@@ -236,23 +420,20 @@ function ProductsCatalog() {
               )}
             </>
           ) : loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-pulse">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 animate-pulse">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="aspect-[3/4] bg-gray-200 rounded-xl"></div>
+                <div key={i} className="aspect-[3/4] bg-white/70 rounded-2xl border border-white" />
               ))}
             </div>
           ) : (
-            <div className="text-center py-20">
-              <h3 className="text-xl font-semibold mb-2">No products found</h3>
-              <p className="text-gray-500 mb-6">Try adjusting your filters to find what you're looking for.</p>
-              <Button 
-                onClick={() => {
-                  setCategories([]);
-                  setShapes([]);
-                  setOnOffer(false);
-                  setPage(1);
-                }}
-              >
+            <div className="liquid-glass rounded-3xl text-center py-14 px-6">
+              <h3 className="text-xl font-bold font-heading text-primary mb-2">
+                No products found
+              </h3>
+              <p className="text-sm text-gray-500 mb-6">
+                Try adjusting your filters or search query to discover matching frames.
+              </p>
+              <Button className="rounded-full px-6" onClick={clearAllFilters}>
                 Clear All Filters
               </Button>
             </div>
@@ -265,7 +446,13 @@ function ProductsCatalog() {
 
 export default function ProductsPage() {
   return (
-    <Suspense fallback={<div className="container mx-auto px-4 py-20 text-center">Loading catalog...</div>}>
+    <Suspense
+      fallback={
+        <div className="container mx-auto px-4 py-16 text-center text-gray-500">
+          Loading collection...
+        </div>
+      }
+    >
       <ProductsCatalog />
     </Suspense>
   );

@@ -78,8 +78,8 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-16 flex justify-center min-h-[70vh]">
-      <div className="w-full max-w-md bg-white border rounded-2xl p-8 shadow-sm h-fit">
+    <div className="container mx-auto px-3 sm:px-4 py-10 sm:py-16 flex justify-center min-h-[70vh]">
+      <div className="w-full max-w-md liquid-glass rounded-3xl p-6 sm:p-8 h-fit">
         <h1 className="text-3xl font-bold font-heading mb-2 text-center text-primary">Create Account</h1>
         <p className="text-gray-500 mb-8 text-center">Join Dey Opticals today</p>
 

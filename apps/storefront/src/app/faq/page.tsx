@@ -36,9 +36,9 @@ export default function FAQPage() {
 
   return (
     <PolicyLayout title="Frequently Asked Questions">
-      <div className="space-y-4 not-prose">
+      <div className="space-y-3 not-prose">
         {faqs.map((faq, index) => (
-          <div key={index} className="border rounded-xl overflow-hidden bg-white">
+          <div key={index} className="border border-white rounded-2xl overflow-hidden bg-white/75">
             <button
               className="w-full px-6 py-4 flex items-center justify-between font-semibold text-left focus:outline-none hover:bg-gray-50 transition-colors"
               onClick={() => setOpenIndex(openIndex === index ? null : index)}

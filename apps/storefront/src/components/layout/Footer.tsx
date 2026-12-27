@@ -5,7 +5,7 @@ import { MapPin, Phone, Clock } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-gray-50 pt-16 pb-8 border-t">
+    <footer className="hidden md:block bg-gray-50 pt-16 pb-8 border-t">
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 mb-12">
           
@@ -46,7 +46,7 @@ export const Footer: React.FC = () => {
                 { name: 'Sunglasses', href: '/products?category=sunglasses' },
                 { name: 'Contact Lenses', href: '/products?category=contact-lenses' },
                 { name: 'Kids Glasses', href: '/products?category=kids-glasses' },
-                { name: 'Offers', href: '/products?category=offers' }
+                { name: 'Offers', href: '/products?offer=true' }
               ].map(link => (
                 <li key={link.name}>
                   <Link href={link.href} className="text-gray-600 hover:text-accent transition-colors text-sm">
@@ -62,8 +62,10 @@ export const Footer: React.FC = () => {
             <h3 className="font-heading font-semibold text-lg mb-4 text-primary">Support</h3>
             <ul className="space-y-3">
               {[
+                { name: 'About Us', href: '/about' },
                 { name: 'FAQ', href: '/faq' },
-                { name: 'Shipping & Returns', href: '/return-policy' },
+                { name: 'Shipping Policy', href: '/shipping-policy' },
+                { name: 'Returns & Exchanges', href: '/return-policy' },
                 { name: 'Track Order', href: '/orders' },
                 { name: 'Home Eye Test', href: '/home-eye-test' },
                 { name: 'Contact Us', href: '/contact' }

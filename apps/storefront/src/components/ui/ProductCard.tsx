@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Heart } from 'lucide-react';
+import Link from 'next/link';
+import { Heart, Eye, ShoppingBag, X } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { useStore } from '@/store/useStore';
 import { Card } from './Card';
 import { Badge } from './Badge';
@@ -11,6 +13,7 @@ import { Button } from './Button';
 
 export interface ProductCardProps {
   id: string | number;
+  slug?: string;
   image: string;
   brand: string;
   name: string;
@@ -18,10 +21,13 @@ export interface ProductCardProps {
   discountPercent?: number;
   price: number;
   mrp: number;
+  frameShape?: string;
+  description?: string;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   id,
+  slug,
   image,
   brand,
   name,
@@ -29,29 +35,42 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   discountPercent,
   price,
   mrp,
+  frameShape,
+  description,
 }) => {
   const { addToCart, addToWishlist, removeFromWishlist, isInWishlist } = useStore();
   const [mounted, setMounted] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  const isWishlisted = mounted ? isInWishlist(id.toString()) : false;
+  const itemId = id.toString();
+  const itemSlug = slug || itemId;
+  const safeImage = image || '/banner1.jpg';
+  const isWishlisted = mounted ? isInWishlist(itemId) : false;
 
   const handleWishlistToggle = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
-    if (isWishlisted) {
-      removeFromWishlist(id.toString());
-    } else {
-      addToWishlist({
-        id: id.toString(),
-        name,
-        price,
-        image,
-        slug: id.toString(), // assuming slug is passed as id or need to pass slug
-      });
+    try {
+      if (isWishlisted) {
+        removeFromWishlist(itemId);
+        toast.success('Removed from wishlist');
+      } else {
+        addToWishlist({
+          id: itemId,
+          name,
+          price,
+          image: safeImage,
+          slug: itemSlug,
+        });
+        toast.success('Saved to wishlist');
+      }
+    } catch {
+      toast.error('Could not update wishlist');
     }
   };
 
@@ -59,71 +78,207 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     e.stopPropagation();
     e.preventDefault();
     addToCart({
-      id: id.toString(),
+      id: itemId,
       name,
       price,
-      image,
-      slug: id.toString(),
-      quantity: 1
+      image: safeImage,
+      slug: itemSlug,
+      quantity: 1,
     });
+    toast.success('Added to cart');
+  };
+
+  const handleOpenQuickView = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    setQuickViewOpen(true);
   };
 
   return (
-    <Card className="overflow-hidden group flex flex-col relative transition-all duration-300 hover:shadow-md">
-      {/* Wishlist Button */}
-      <button 
-        onClick={handleWishlistToggle}
-        className="absolute top-3 right-3 z-20 p-2 rounded-full bg-white/80 hover:bg-white shadow-sm backdrop-blur-sm transition-colors"
-        aria-label="Add to Wishlist"
-      >
-        <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-accent text-accent' : 'text-gray-500'}`} />
-      </button>
-
-      {/* Badges container (top left) */}
-      <div className="absolute top-3 left-3 z-20 flex flex-col gap-2">
-        {badge && (
-          <Badge variant={badge === 'NEW' ? 'success' : 'default'} className="shadow-sm">
-            {badge}
-          </Badge>
-        )}
-        {discountPercent && discountPercent > 0 && (
-          <Badge variant="destructive" className="shadow-sm bg-red-600">
-            {discountPercent}% OFF
-          </Badge>
-        )}
-      </div>
-
-      {/* Image Wrapper */}
-      <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
-        <Image
-          src={image}
-          alt={name}
-          fill
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
-        />
-      </div>
-
-      {/* Content */}
-      <div className="p-4 flex flex-col flex-grow">
-        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
-          {brand}
-        </span>
-        <h3 className="font-semibold text-text line-clamp-1 mb-2">
-          {name}
-        </h3>
-        
-        <div className="mt-auto pt-2 flex items-center justify-between">
-          <PriceTag price={price} mrp={mrp} />
+    <>
+      <Card className="overflow-hidden group flex flex-col relative h-full transition-all duration-300 hover:shadow-glass-lg">
+        {/* Top-right floating actions: Wishlist & Quick View */}
+        <div className="absolute top-2 right-2 z-20 flex flex-col gap-1.5">
+          <button
+            type="button"
+            onClick={handleWishlistToggle}
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full liquid-glass-strong flex items-center justify-center active:scale-90 transition-transform"
+            aria-label={isWishlisted ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
+          >
+            <Heart
+              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-colors ${
+                isWishlisted ? 'fill-accent text-accent' : 'text-slate-700'
+              }`}
+            />
+          </button>
+          <button
+            type="button"
+            onClick={handleOpenQuickView}
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full liquid-glass-strong flex items-center justify-center text-slate-700 hover:text-primary active:scale-90 transition-transform"
+            aria-label={`Quick view ${name}`}
+          >
+            <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </button>
         </div>
-        
-        <Button 
-          className="w-full mt-4 font-semibold" 
-          variant="primary"
-          onClick={handleAddToCart}
+
+        {/* Badges container (top left) */}
+        <div className="absolute top-2 left-2 z-20 flex flex-col gap-1">
+          {badge && (
+            <Badge
+              variant={badge === 'NEW' ? 'success' : 'default'}
+              className="shadow-sm text-[10px] px-2 py-0.5"
+            >
+              {badge}
+            </Badge>
+          )}
+          {discountPercent !== undefined && discountPercent > 0 && (
+            <Badge
+              variant="destructive"
+              className="shadow-sm bg-red-600 text-[10px] px-2 py-0.5"
+            >
+              {discountPercent}% OFF
+            </Badge>
+          )}
+        </div>
+
+        {/* Image Wrapper */}
+        <div className="relative aspect-[4/3] bg-slate-100/80 overflow-hidden">
+          <Image
+            src={safeImage}
+            alt={name}
+            fill
+            sizes="(max-width: 640px) 48vw, (max-width: 1024px) 32vw, 24vw"
+            onLoad={() => setImgLoaded(true)}
+            className={`object-cover group-hover:scale-105 transition-all duration-500 ${
+              imgLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+          {!imgLoaded && (
+            <div className="absolute inset-0 bg-slate-200/70 animate-pulse" />
+          )}
+        </div>
+
+        {/* Content */}
+        <div className="p-2.5 sm:p-4 flex flex-col flex-grow">
+          <span className="text-[10px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider mb-0.5 truncate">
+            {brand}
+          </span>
+          <h3 className="font-semibold text-xs sm:text-sm md:text-base text-text line-clamp-1 mb-1.5">
+            {name}
+          </h3>
+
+          <div className="mt-auto pt-1">
+            <PriceTag price={price} mrp={mrp} />
+          </div>
+
+          <Button
+            size="sm"
+            className="w-full mt-2.5 sm:mt-3 font-semibold text-[11px] sm:text-sm h-8 sm:h-9 gap-1.5"
+            variant="primary"
+            onClick={handleAddToCart}
+          >
+            <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+            <span>Add to Cart</span>
+          </Button>
+        </div>
+      </Card>
+
+      {/* Liquid Glass Quick View Modal / Sheet */}
+      {quickViewOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setQuickViewOpen(false);
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Quick view ${name}`}
         >
-          Add to Cart
-        </Button>
-      </div>
-    </Card>
+          <div
+            className="w-full sm:max-w-lg liquid-glass-strong rounded-t-3xl sm:rounded-3xl p-5 pb-safe animate-sheet-up max-h-[88vh] overflow-y-auto"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+          >
+            <div className="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-4 sm:hidden" />
+
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  {brand}
+                </p>
+                <h3 className="text-lg sm:text-xl font-bold font-heading text-primary">
+                  {name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQuickViewOpen(false)}
+                className="w-9 h-9 rounded-full bg-white/80 flex items-center justify-center text-gray-600 hover:text-primary shrink-0"
+                aria-label="Close quick view"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-100 mb-4">
+              <Image
+                src={safeImage}
+                alt={name}
+                fill
+                sizes="(max-width: 640px) 92vw, 480px"
+                className="object-cover"
+              />
+              {discountPercent !== undefined && discountPercent > 0 && (
+                <Badge
+                  variant="destructive"
+                  className="absolute top-3 left-3 bg-red-600"
+                >
+                  {discountPercent}% OFF
+                </Badge>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <PriceTag price={price} mrp={mrp} className="text-lg" />
+              {frameShape && (
+                <span className="px-3 py-1 rounded-full bg-white/80 border border-white text-xs font-semibold capitalize text-primary">
+                  {frameShape.replace('-', ' ')}
+                </span>
+              )}
+            </div>
+
+            {description && (
+              <p className="text-sm text-gray-600 line-clamp-3 mb-5">
+                {description}
+              </p>
+            )}
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <Button
+                variant="primary"
+                className="w-full font-semibold"
+                onClick={(e) => {
+                  handleAddToCart(e);
+                  setQuickViewOpen(false);
+                }}
+              >
+                Add to Cart
+              </Button>
+              <Link
+                href={`/products/${itemSlug}`}
+                onClick={() => setQuickViewOpen(false)}
+                className="inline-flex items-center justify-center rounded-xl border border-primary/80 text-primary bg-white/75 hover:bg-primary/5 font-semibold text-sm h-10 px-4 transition-colors"
+              >
+                View Details
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
