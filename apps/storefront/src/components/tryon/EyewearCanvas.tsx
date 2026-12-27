@@ -30,6 +30,7 @@ export const EyewearCanvas: React.FC<EyewearCanvasProps> = ({
   onError,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { aspectRatio, scaleFactor, offsetX, offsetY } = poseConfig;
 
   useEffect(() => {
     let cancelled = false;
@@ -46,13 +47,12 @@ export const EyewearCanvas: React.FC<EyewearCanvasProps> = ({
 
         if (cancelled) return;
 
-        renderStaticTryOnComposite(
-          canvas,
-          faceImg,
-          landmarks,
-          overlayImg,
-          poseConfig
-        );
+        renderStaticTryOnComposite(canvas, faceImg, landmarks, overlayImg, {
+          aspectRatio,
+          scaleFactor,
+          offsetX,
+          offsetY,
+        });
 
         try {
           onRendered?.(canvas.toDataURL('image/png'));
@@ -79,10 +79,10 @@ export const EyewearCanvas: React.FC<EyewearCanvasProps> = ({
     faceSrc,
     landmarks,
     overlayUrl,
-    poseConfig.aspectRatio,
-    poseConfig.scaleFactor,
-    poseConfig.offsetX,
-    poseConfig.offsetY,
+    aspectRatio,
+    scaleFactor,
+    offsetX,
+    offsetY,
     onRendered,
     onError,
   ]);

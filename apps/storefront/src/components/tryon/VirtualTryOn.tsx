@@ -108,7 +108,6 @@ export const VirtualTryOn: React.FC<VirtualTryOnProps> = ({
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
-      cameraRef.current?.stopCamera();
     };
   }, [isOpen, initialProduct, onClose]);
 
